@@ -5,7 +5,7 @@
 /* global initSqlJs, TskDb, JSZip, wRun, wPara, HL_FILL */
 
 (() => {
-  const VERSION = '1.7.14';
+  const VERSION = '1.7.15';
   // the Windows app (windows/ folder) adds rdDesktop: your notes are also copied to a real file in a folder you choose
   const desk = window.rdDesktop || null;
   let deskTimer = null;
@@ -245,6 +245,7 @@
     naveForVerse: D((db, id) => db.naveForVerse(id)),
     naveSearch: D((db, q) => db.naveSearch(q)),
     similar: D((db, q) => db.similar(q)),
+    closest: D((db, q, scope) => db.closest(q, scope)),
     naveTopic: D((db, id) => db.naveTopic(id)),
     names: D((db, w) => db.names(w)),
     placesForChapter: D((db, b, c) => db.placesForChapter(b, c)),

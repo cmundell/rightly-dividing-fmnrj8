@@ -1423,8 +1423,8 @@ function renderSearch() {
     return;
   }
   if (!s.results.length && !s.error) {
-    box.innerHTML = '<div class="empty">No verses found.</div>';
-    renderSimilar(s.q, box);
+    box.innerHTML = '<div class="empty">No verses found.</div><div class="closest-box"></div><div class="similar-box"></div>';
+    renderClosest(s.q, $('.closest-box', box)).then((found) => renderSimilar(s.q, $('.similar-box', box), found));
     return;
   }
   box.innerHTML =
@@ -1442,14 +1442,14 @@ function renderSearch() {
    say: the KJV words Webster's 1828 defines with it ("careful: Full of care; anxious; solicitous"), words spelled
    like it (for a typing slip), and a search online for when the internet is there. */
 const onlineSearchUrl = (w) => `https://www.google.com/search?q=${encodeURIComponent(`Bible verses about ${w} KJV`)}`;
-async function renderSimilar(q, box) {
+async function renderSimilar(q, box, closestShown = false) {
   const word = q.replace(/\b[HGhg]\d{1,4}[a-z]?\b/g, ' ').replace(/[-"*]/g, ' ').trim().split(/\s+/)[0] || '';
   if (!/[a-z]{3}/i.test(word)) return;
   const r = await tsk.similar(word).catch(() => null);
   if (!r || state.search.q !== q || state.search.results.length) return;
   const parts = [];
   if (r.exact) {
-    if (!r.like.length) return;
+    if (!r.like.length || closestShown) return; // the closest verses already answer a search of several words
     parts.push(`<p>Nothing has all of those words together. Words like “${esc(r.word)}” in the KJV:</p>`);
   } else {
     parts.push(`<p class="sim-lead">“${esc(r.word)}” is not a word in the King James Bible.</p>`);
@@ -1462,6 +1462,22 @@ async function renderSimilar(q, box) {
   if (!r.exact) parts.push(`<a class="sim-online" href="${onlineSearchUrl(r.word)}" target="_blank" rel="noopener">Search online: Bible verses about “${esc(r.word)}” ›</a><div class="sim-note">Opens your web browser (needs the internet). Bring what you find back here to study it in the KJV.</div>`);
   box.innerHTML = `<div class="similar">${parts.join('')}</div>`;
   if (!r.exact) $('#searchStatus').textContent = `“${r.word}” is not in the King James Bible`;
+}
+
+/* 1.7.15: nothing has all of the words: show the verses closest to what was typed ("thy word is a lamp to my
+   feet" -> Psalm 119:105 "...a lamp unto my feet"). A one-word search keeps the help above. */
+async function renderClosest(q, box) {
+  if (!box || /\bOR\b|(^|\s)-\w/.test(q)) return false; // OR and -word searches mean exactly what they say
+  const r = await tsk.closest(q, $('#scopeSel').value).catch(() => null);
+  if (!r || !r.results.length || state.search.q !== q || state.search.results.length) return false;
+  const words = r.words.join(' ');
+  const fixed = r.fixed.length ? `<div class="cl-fixed">Read ${r.fixed.map((f) => `“${esc(f.from)}” as <b>${esc(f.to)}</b>`).join(', ')}</div>` : '';
+  box.innerHTML = `<div class="closest"><div class="sim-sec">Closest verses</div>
+    <div class="cl-note">Not your exact words, but these verses have most of them.</div>${fixed}
+    ${r.results.map((v) => `<div class="hit" data-id="${v.id}"><div class="lab">${esc(v.label)}</div><div class="t">${hiliteTerms(v.text, words)}</div></div>`).join('')}</div>`;
+  const empty = box.parentElement && $('.empty', box.parentElement);
+  if (empty) empty.textContent = 'No verse has all of those words.';
+  return true;
 }
 
 function helpHtml() {
