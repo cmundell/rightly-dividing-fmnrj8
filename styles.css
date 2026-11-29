@@ -1323,6 +1323,7 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .closest { padding: 0 0 8px; }
 .closest .cl-note { font-size: 13px; color: var(--ink-soft); margin: -2px 0 8px; }
 .closest .cl-fixed { font-size: 13px; color: var(--ink-soft); margin: 0 0 8px; }
+.closest .cl-via { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
 .similar p { margin: 0 0 10px; color: var(--ink-soft); }
 .similar p.sim-lead { color: var(--ink); font-size: 15px; }
 .sim-web { display: block; width: 100%; text-align: left; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); padding: 8px 12px; margin: 0 0 6px; font: inherit; font-size: 14.5px; line-height: 1.45; color: var(--ink); cursor: pointer; }

@@ -1443,9 +1443,15 @@ function renderSearch() {
    like it (for a typing slip), and a search online for when the internet is there. */
 const onlineSearchUrl = (w) => `https://www.google.com/search?q=${encodeURIComponent(`Bible verses about ${w} KJV`)}`;
 async function renderSimilar(q, box, closestShown = false) {
-  const word = q.replace(/\b[HGhg]\d{1,4}[a-z]?\b/g, ' ').replace(/[-"*]/g, ' ').trim().split(/\s+/)[0] || '';
-  if (!/[a-z]{3}/i.test(word)) return;
-  const r = await tsk.similar(word).catch(() => null);
+  // the first word the KJV does not have ("be anxious for nothing" -> anxious), or else the first word
+  const words = q.replace(/\b[HGhg]\d{1,4}[a-z]?\b/g, ' ').replace(/[-"*]/g, ' ').trim().split(/\s+/).filter((w) => /[a-z]{3}/i.test(w));
+  if (!words.length) return;
+  let r = null;
+  for (const w of words.slice(0, 8)) {
+    const s = await tsk.similar(w).catch(() => null);
+    if (s && !s.exact) { r = s; break; }
+    if (!r) r = s;
+  }
   if (!r || state.search.q !== q || state.search.results.length) return;
   const parts = [];
   if (r.exact) {
@@ -1471,13 +1477,22 @@ async function renderClosest(q, box) {
   const r = await tsk.closest(q, $('#scopeSel').value).catch(() => null);
   if (!r || !r.results.length || state.search.q !== q || state.search.results.length) return false;
   const words = r.words.join(' ');
-  const fixed = r.fixed.length ? `<div class="cl-fixed">Read ${r.fixed.map((f) => `“${esc(f.from)}” as <b>${esc(f.to)}</b>`).join(', ')}</div>` : '';
+  const fixed = r.fixed.length ? `<div class="cl-fixed">Read ${r.fixed.map((f) => `“${esc(f.from)}” as <b>${esc(f.to)}</b>${f.webster ? ` (Webster's 1828: “${esc(f.webster)}”)` : ''}`).join(', ')}</div>` : '';
   box.innerHTML = `<div class="closest"><div class="sim-sec">Closest verses</div>
     <div class="cl-note">Not your exact words, but these verses have most of them.</div>${fixed}
-    ${r.results.map((v) => `<div class="hit" data-id="${v.id}"><div class="lab">${esc(v.label)}</div><div class="t">${hiliteTerms(v.text, words)}</div></div>`).join('')}</div>`;
+    ${r.results.map((v) => `<div class="hit" data-id="${v.id}"><div class="lab">${esc(v.label)}</div><div class="t">${hiliteTerms(v.text, words)}</div>${viaHtml(v.via)}</div>`).join('')}</div>`;
   const empty = box.parentElement && $('.empty', box.parentElement);
   if (empty) empty.textContent = 'No verse has all of those words.';
   return true;
+}
+
+// "love": here the Greek agápē (G26), which the KJV gives as (feast of) charity(-ably), dear, love — Strong's own list
+function viaHtml(via) {
+  if (!via || !via.length) return '';
+  return via.map((x) => {
+    const kjv = x.kjv.length > 90 ? `${x.kjv.slice(0, 88).replace(/[\s,(]+[^\s,]*$/, '')}…` : x.kjv;
+    return `<div class="cl-via">“${esc(x.word)}”: here the ${x.strongs[0] === 'H' ? 'Hebrew' : 'Greek'} <i>${esc(x.xlit || x.lemma)}</i> (${esc(x.strongs)}), which the KJV gives as ${esc(kjv)}</div>`;
+  }).join('');
 }
 
 function helpHtml() {
