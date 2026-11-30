@@ -563,7 +563,7 @@ function openAbout() {
       <li>Hebrew and Greek words and grammar: STEPBible.org (Tyndale House, Cambridge), CC BY 4.0.</li>
       <li>Strong's dictionaries: James Strong (1894, public domain); JSON edition by Open Scriptures, CC BY-SA.</li>
       <li>Webster's American Dictionary of the English Language (1828, public domain); transcription by akaitsurugi, CC BY-SA 4.0.</li>
-      <li>About this book: J. B. Tidwell, <i>The Bible Book by Book</i> (Baylor University Press, 1916, public domain), from Project Gutenberg; where he is silent, C. I. Scofield, Scofield Reference Bible notes (1917, public domain), CrossWire SWORD module Scofield.</li>
+      <li>About this book: J. B. Tidwell, <i>The Bible Book by Book</i> (Baylor University Press, 1916, public domain), from Project Gutenberg; who wrote a book, where Tidwell is silent: <i>Smith's Bible Dictionary</i> (William Smith; public domain); where he is silent, C. I. Scofield, Scofield Reference Bible notes (1917, public domain), CrossWire SWORD module Scofield.</li>
       <li>Nave's Topical Bible (public domain), and Hitchcock's Bible Names: BibleData by Brady Stephenson, CC BY 4.0.</li>
       <li>Morning and Evening: C. H. Spurgeon (1866, public domain).</li>
       <li>Parallel passages and Old Testament quotations: UBS Parallel Passage Database, © 2023 United Bible Societies, CC BY-SA 4.0.</li>

@@ -220,15 +220,18 @@ const bkJoin = (xs) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} a
 // Author and Audience at a glance: the Bible's own answer with its verse; where the book does not say, "Not named in
 // the book." (1.7.6: Easton's traditional view removed, so this box is the Bible's own words only)
 const bkRefs = (rs) => (rs.length ? ` <span class="bk-grefs">${rs.map((r) => `<span class="ref" data-s="${r.s}" data-e="${r.e}">${esc(r.label)}</span>`).join('')}</span>` : '');
-function bkGlance(g) {
+// 1.7.18: who wrote it, where the book itself does not say — word for word from J. B. Tidwell, The Bible Book by Book
+// (1916), or, where he is silent, Smith's Bible Dictionary (William Smith; both public domain). Judges: neither says.
+const BOOK_AUTHORS = {"1": {"src": "<i>Smith's Bible Dictionary</i>","text": "Its author was Moses."},"8": {"src": "<i>Smith's Bible Dictionary</i>","text": "Its date and author are quite uncertain. Tradition is in favor of Samuel."},"9": {"src": "<i>Smith's Bible Dictionary</i>","text": "In common with all the historical books of the Old Testament, except the beginning of Nehemiah, the book of Samuel contains no mention in the text of the name of its author. It is indisputable that the title \"Samuel\" does not imply that the prophet was the author of the book of Samuel as a whole; for the death of Samuel is recorded in the beginning of the 25th chapter."},"10": {"src": "<i>Smith's Bible Dictionary</i>","text": "In common with all the historical books of the Old Testament, except the beginning of Nehemiah, the book of Samuel contains no mention in the text of the name of its author. It is indisputable that the title \"Samuel\" does not imply that the prophet was the author of the book of Samuel as a whole; for the death of Samuel is recorded in the beginning of the 25th chapter."},"11": {"src": "<i>Smith's Bible Dictionary</i>","text": "The Jewish tradition which ascribes them to Jeremiah is borne out by the strongest internal evidence, in addition to that of the language."},"12": {"src": "<i>Smith's Bible Dictionary</i>","text": "The Jewish tradition which ascribes them to Jeremiah is borne out by the strongest internal evidence, in addition to that of the language."},"13": {"src": "<i>Smith's Bible Dictionary</i>","text": "The constant tradition of the Jews is that these books were for the most part compiled by Ezra."},"14": {"src": "<i>Smith's Bible Dictionary</i>","text": "The constant tradition of the Jews is that these books were for the most part compiled by Ezra."},"15": {"src": "Tidwell, <i>The Bible Book by Book</i> (1916)","text": "Ezra is so called from the author and principal character, the name meaning \"help\"."},"17": {"src": "<i>Smith's Bible Dictionary</i>","text": "The author is not known."},"18": {"src": "Tidwell, <i>The Bible Book by Book</i> (1916)","text": "Neither the date nor the author can be determined with certainty."},"25": {"src": "<i>Smith's Bible Dictionary</i>","text": "The poems included in this collection appear in the Hebrew canon with no name attached to them, but Jeremiah has been almost universally regarded as their author."},"40": {"src": "<i>Smith's Bible Dictionary</i>","text": "That this Gospel was written by the apostle Matthew there is no reason to doubt."},"41": {"src": "<i>Smith's Bible Dictionary</i>","text": "The author of this Gospel has been universally believed to be Mark or Marcus, designated in Ac 12:12,25; 15:37 as John Mark …"},"42": {"src": "Tidwell, <i>The Bible Book by Book</i> (1916)","text": "The author is Luke, who also wrote Acts, and was a companion of Paul on his second missionary journey (Acts 16:11-40). … He is called the \"Beloved physician\" (Col. 4:14) and Paul's \"fellow laborer\" (Philemon 24)."},"44": {"src": "Tidwell, <i>The Bible Book by Book</i> (1916)","text": "The author is Luke who wrote the gospel of Luke."},"58": {"src": "Tidwell, <i>The Bible Book by Book</i> (1916)","text": "The writer nowhere indicates his name, and there is difference of opinion as to who wrote it. I am personally inclined to the view of those who regard Paul as the author, which for a long time was the common view."},"62": {"src": "Tidwell, <i>The Bible Book by Book</i> (1916)","text": "The author nowhere indicates his name, but through all the centuries it has been attributed to John, the beloved disciple."}};
+function bkGlance(g, bookId) {
   if (!g) return '';
-  const line = (label, said, refs) => {
+  const line = (label, said, refs, from) => {
     const ans = said
       ? `${esc(said)}${bkRefs(refs)}`
-      : '<span class="bk-none">Not named in the book.</span>';
+      : `<span class="bk-none">Not named in the book.</span>${from ? `<div class="bk-said">“${esc(from.text)}”<span class="bk-src">${from.src}</span></div>` : ''}`;
     return `<div class="bk-gl"><div class="bk-gk">${label}</div><div class="bk-gv">${ans}</div></div>`;
   };
-  return `<div class="bk-glance">${line('Author', g.author, g.authorRefs)}${line('Audience', g.audience, g.audienceRefs)}</div>`;
+  return `<div class="bk-glance">${line('Author', g.author, g.authorRefs, BOOK_AUTHORS[bookId])}${line('Audience', g.audience, g.audienceRefs)}</div>`;
 }
 // 1.7.6: the group each book belongs to, as J. B. Tidwell gives it in The Bible Book by Book, chapter V ("The
 // Divisions of the Scriptures", the five groups of each Testament): [last book of the group, its name]
@@ -282,7 +285,7 @@ async function openBookIntro(bookId) {
     ${grp ? `<p class="bk-group"><b>${esc(grp)}</b> <span>(Tidwell's grouping of the books)</span></p>` : ''}
     ${facts}
     <div class="bk">
-      ${bkGlance(d.glance)}
+      ${bkGlance(d.glance, bookId)}
       <div class="bk-qs">${qs.join('')}</div>
       ${more.length ? `<div class="section-title">More from Tidwell</div><div class="bk-more">${more.map(bkSec).join('')}</div>` : ''}
       ${rest}

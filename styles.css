@@ -1429,3 +1429,7 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .bf-ch { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .bk-ch { border: 1px solid var(--rule); background: var(--bg); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; color: var(--link); cursor: pointer; }
 .bk-ch span { color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 6px; }
+
+/* About this book: who wrote it, from the sources (1.7.18) */
+.bk-said { margin-top: 6px; font-style: italic; line-height: 1.5; }
+.bk-said .bk-src { display: block; font-style: normal; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
