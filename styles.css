@@ -1433,3 +1433,5 @@ body.has-player #readerInner { padding-bottom: 96px; }
 /* About this book: who wrote it, from the sources (1.7.18) */
 .bk-said { margin-top: 6px; font-style: italic; line-height: 1.5; }
 .bk-said .bk-src { display: block; font-style: normal; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.bk-who { display: block; font-size: 16px; color: var(--accent); }
+.bk-nb { display: block; font-size: 12.5px; }
