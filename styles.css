@@ -1394,3 +1394,11 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .pdf-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 95; display: flex; align-items: center; gap: 14px; background: var(--ink); color: var(--paper); padding: 10px 12px 10px 16px; border-radius: 10px; box-shadow: var(--shadow); font: 14px var(--ui); max-width: calc(100vw - 32px); }
 .pdf-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pdf-toast button { border: 1px solid currentColor; background: none; color: inherit; border-radius: 7px; padding: 4px 12px; font: 600 13px var(--ui); cursor: pointer; }
+
+/* search: how often (1.7.17) */
+.wstats { border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px 10px; margin: 0 0 10px; background: var(--paper); font-size: 14px; }
+.wstats .ws-row { padding: 4px 0; line-height: 1.45; }
+.wstats .ws-row b { color: var(--accent); }
+.wstats .ws-n { font-weight: 700; }
+.wstats .ws-t, .wstats .ws-f { color: var(--ink-soft); font-size: 12.5px; }
+.wstats .ws-ph { border-bottom: 1px solid var(--rule); margin-bottom: 4px; padding-bottom: 6px; }

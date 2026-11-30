@@ -1094,6 +1094,7 @@ window.runSearch = async function (q, append = false) {
   const offset = append ? state.search.results.length : 0;
   const res = await tsk.search(q, 'kjv', scope, 200, offset);
   if (!append && !v33.searchBook) v33.byBook = res.byBook;
+  if (!append) v33.stats = res.stats || null;
   state.search = {
     q,
     total: res.total,
@@ -1132,6 +1133,19 @@ window.runSearch = async function (q, append = false) {
         <div class="bc-axis"><span>${esc(books[0].abbr)}</span>${scope ? '' : '<span>Mal | Matt</span>'}<span>${esc(books[books.length - 1].abbr)}</span></div>
         <div class="bc-top">Most: ${top.map((r) => `<button class="linkbtn" data-book="${r.book}">${esc(state.books[r.book - 1].name)} ${r.n}</button>`).join(' · ')}</div></div>`
     );
+    // 1.7.17: how many times — "heaven: 716 times in 670 verses · heaven 583 · heavens 133 · OT 441 · NT 275"
+    const st = v33.stats;
+    if (st && st.items.length) {
+      const n = (x) => x.toLocaleString();
+      const row = (it, label) => `<div class="ws-row"><b>${esc(label || `“${it.term}”`)}</b> <span class="ws-n">${n(it.times)} time${it.times === 1 ? '' : 's'}</span> in ${n(it.verses)} verse${it.verses === 1 ? '' : 's'}
+        ${it.ot && it.nt ? `<span class="ws-t">· OT ${n(it.ot)} · NT ${n(it.nt)}</span>` : ''}
+        ${it.forms.length > 1 ? `<div class="ws-f">${it.forms.slice(0, 6).map(([f, c]) => `${esc(f)} ${n(c)}`).join(' · ')}${it.forms.length > 6 ? ' · …' : ''}</div>` : ''}</div>`;
+      const where = v33.searchBook ? ` in ${esc(state.books[v33.searchBook - 1].name)}` : $('#scopeSel').value === 'OT' ? ' in the Old Testament' : $('#scopeSel').value === 'NT' ? ' in the New Testament' : '';
+      $('#searchResults').insertAdjacentHTML('afterbegin', `<div class="wstats"><div class="bc-head"><span>How often${where}</span></div>
+        ${st.phrase ? `<div class="ws-row ws-ph">As a phrase: ${row(st.phrase).replace(/^<div class="ws-row">|<\/div>$/g, '')} <button class="linkbtn" data-sim-q='"${esc(st.phrase.term)}"'>Search the phrase</button></div>` : ''}
+        ${st.items.map((it) => row(it)).join('')}
+      </div>`);
+    }
   };
 }
 
