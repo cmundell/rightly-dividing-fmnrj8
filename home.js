@@ -232,7 +232,7 @@ function bkGlance(g, bookId) {
       ? `${esc(said)}${bkRefs(refs)}`
       : from
         ? `<b class="bk-who">${from.sure === 1 ? esc(from.who) : from.sure === 0 ? `Believed to be ${esc(from.who)}, but not certain` : 'Not known'}</b>
-          <span class="bk-none bk-nb">Not named in the book itself.</span>${from.text ? `<div class="bk-said">“${esc(from.text)}”<span class="bk-src">${from.src}</span></div>` : ''}`
+          ${from.text ? `<div class="bk-said">“${esc(from.text)}”<span class="bk-src">${from.src}</span></div>` : ''}`
         : '<span class="bk-none">Not named in the book.</span>';
     return `<div class="bk-gl"><div class="bk-gk">${label}</div><div class="bk-gv">${ans}</div></div>`;
   };
