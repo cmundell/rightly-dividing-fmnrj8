@@ -272,8 +272,15 @@ async function openBookIntro(bookId) {
     ? `<div class="section-title">${esc(s.h || 'Analysis')}</div><div class="bk-outline">${s.items.map((it) => `<div class="${it.lvl < 0 ? 'bk-onote' : `bk-o${it.lvl > 2 ? 2 : it.lvl > 0 ? 1 : 0}`}">${it.html}</div>`).join('')}</div>`
     : `<div class="bk-study">${s.html.replace(/^(For Study (and|mid) +[Dd]iscussion[.,]?)/, '<b class="bk-h">$1</b>').replace(/^/, '<p>')}</p></div>`)).join('');
   const grp = tidwellGroup(bookId);
+  const f = await tsk.bookFacts(bookId).catch(() => null); // counted from the KJV text in the app
+  const n = (x) => x.toLocaleString();
+  const facts = f ? `<div class="bk-facts">
+      <div class="bf-nums"><div><b>${n(f.chapters)}</b><span>chapter${f.chapters === 1 ? '' : 's'}</span></div><div><b>${n(f.verses)}</b><span>verses</span></div><div><b>${n(f.words)}</b><span>words</span></div></div>
+      ${f.chapters > 1 ? `<div class="bf-ch"><button class="bk-ch" data-id="${f.longest.id}"><span>Longest</span>Chapter ${f.longest.ch} · ${f.longest.v} verses</button><button class="bk-ch" data-id="${f.shortest.id}"><span>Shortest</span>Chapter ${f.shortest.ch} · ${f.shortest.v} verse${f.shortest.v === 1 ? '' : 's'}</button></div>` : ''}
+    </div>` : '';
   openModal(`<div class="kicker">About this book</div><h2 class="m-title">${esc(bk.name)}</h2>
     ${grp ? `<p class="bk-group"><b>${esc(grp)}</b> <span>(Tidwell's grouping of the books)</span></p>` : ''}
+    ${facts}
     <div class="bk">
       ${bkGlance(d.glance)}
       <div class="bk-qs">${qs.join('')}</div>
@@ -285,6 +292,8 @@ async function openBookIntro(bookId) {
 }
 $('#modal').addEventListener('click', (e) => {
   if (!$('#modal').classList.contains('m-bookintro')) return;
+  const bc = e.target.closest('.bk-ch'); // longest or shortest chapter
+  if (bc) { closeModal(); toReading(); go({ id: Number(bc.dataset.id) }); return; }
   const r = e.target.closest('.bk .ref');
   if (!r) return;
   closeModal();

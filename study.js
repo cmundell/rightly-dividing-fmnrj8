@@ -1133,18 +1133,29 @@ window.runSearch = async function (q, append = false) {
         <div class="bc-axis"><span>${esc(books[0].abbr)}</span>${scope ? '' : '<span>Mal | Matt</span>'}<span>${esc(books[books.length - 1].abbr)}</span></div>
         <div class="bc-top">Most: ${top.map((r) => `<button class="linkbtn" data-book="${r.book}">${esc(state.books[r.book - 1].name)} ${r.n}</button>`).join(' · ')}</div></div>`
     );
-    // 1.7.17: how many times — "heaven: 716 times in 670 verses · heaven 583 · heavens 133 · OT 441 · NT 275"
+    // 1.7.17: how often — the number first and large, then where it falls, its forms, and its first and last verse
     const st = v33.stats;
     if (st && st.items.length) {
       const n = (x) => x.toLocaleString();
-      const row = (it, label) => `<div class="ws-row"><b>${esc(label || `“${it.term}”`)}</b> <span class="ws-n">${n(it.times)} time${it.times === 1 ? '' : 's'}</span> in ${n(it.verses)} verse${it.verses === 1 ? '' : 's'}
-        ${it.ot && it.nt ? `<span class="ws-t">· OT ${n(it.ot)} · NT ${n(it.nt)}</span>` : ''}
-        ${it.forms.length > 1 ? `<div class="ws-f">${it.forms.slice(0, 6).map(([f, c]) => `${esc(f)} ${n(c)}`).join(' · ')}${it.forms.length > 6 ? ' · …' : ''}</div>` : ''}</div>`;
+      const pl = (k, one, many) => `${n(k)} ${k === 1 ? one : many}`;
+      const split = (it) => {
+        if (!(it.ot && it.nt)) return `<div class="ws-only">${it.ot ? 'All in the Old Testament' : 'All in the New Testament'}</div>`;
+        const p = Math.round((it.ot / it.times) * 100);
+        return `<div class="ws-split"><span class="ws-lab"><em class="ws-dot ot"></em>Old Testament <b>${n(it.ot)}</b></span><span class="ws-bar"><span class="ws-ot" style="width:${p}%"></span><span class="ws-nt"></span></span><span class="ws-lab"><em class="ws-dot nt"></em>New Testament <b>${n(it.nt)}</b></span></div>`;
+      };
+      const firstLast = (it) => (it.first ? `<div class="ws-fl"><button class="ws-go" data-ws-go="${it.first.id}"><span>First</span>${esc(it.first.label)}</button>${it.last ? `<button class="ws-go" data-ws-go="${it.last.id}"><span>Last</span>${esc(it.last.label)}</button>` : ''}</div>` : '');
+      const forms = (it) => (it.forms.length > 1 ? `<div class="ws-forms">${it.forms.slice(0, 8).map(([f, c]) => `<span class="ws-form">${esc(f)} <b>${n(c)}</b></span>`).join('')}</div>` : '');
+      const full = (it, head) => `<div class="ws-item">${head ? `<div class="ws-head">${head}</div>` : ''}
+        <div class="ws-big"><div><b>${n(it.times)}</b><span>time${it.times === 1 ? '' : 's'}</span></div><div><b>${n(it.verses)}</b><span>verse${it.verses === 1 ? '' : 's'}</span></div></div>
+        ${split(it)}${forms(it)}${firstLast(it)}</div>`;
       const where = v33.searchBook ? ` in ${esc(state.books[v33.searchBook - 1].name)}` : $('#scopeSel').value === 'OT' ? ' in the Old Testament' : $('#scopeSel').value === 'NT' ? ' in the New Testament' : '';
-      $('#searchResults').insertAdjacentHTML('afterbegin', `<div class="wstats"><div class="bc-head"><span>How often${where}</span></div>
-        ${st.phrase ? `<div class="ws-row ws-ph">As a phrase: ${row(st.phrase).replace(/^<div class="ws-row">|<\/div>$/g, '')} <button class="linkbtn" data-sim-q='"${esc(st.phrase.term)}"'>Search the phrase</button></div>` : ''}
-        ${st.items.map((it) => row(it)).join('')}
-      </div>`);
+      let body;
+      if (st.phrase) { // several words: the phrase in full, each word on one line
+        body = `${full(st.phrase, `“${esc(st.phrase.term)}” as a phrase <button class="linkbtn" data-sim-q='"${esc(st.phrase.term)}"'>Search the phrase</button>`)}
+          <div class="ws-words">In the ${pl(v33.stats.items[0].verses, 'verse', 'verses')} with all the words: ${st.items.map((it) => `<b>${esc(it.term)}</b> ${pl(it.times, 'time', 'times')}`).join(' · ')}</div>`;
+      } else if (st.items.length === 1) body = full(st.items[0]);
+      else body = st.items.map((it) => full(it, `“${esc(it.term)}”`)).join('');
+      $('#searchResults').insertAdjacentHTML('afterbegin', `<div class="wstats"><div class="bc-head"><span>How often${where}</span></div>${body}</div>`);
     }
   };
 }

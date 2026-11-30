@@ -231,6 +231,7 @@
     version: VERSION,
     books: D((db) => db.books),
     chapter: D((db, b, c) => db.chapter(b, c)),
+    bookFacts: D((db, b) => db.bookFacts(b)),
     verseId: D((db, b, c, v) => db.verseId(b, c, v)),
     locate: D((db, id) => db.locate(id)),
     xrefs: D((db, id) => db.xrefs(id)),

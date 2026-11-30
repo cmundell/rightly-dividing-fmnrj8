@@ -596,6 +596,8 @@ function wire() {
       $('#searchInput').value = sim.dataset.simQ;
       return runSearch(sim.dataset.simQ);
     }
+    const wg = e.target.closest('[data-ws-go]'); // How often: first or last verse
+    if (wg) return go({ id: Number(wg.dataset.wsGo) }).then(() => switchTab('search'));
     const h = e.target.closest('.hit');
     if (h) go({ id: Number(h.dataset.id) }).then(() => switchTab('search'));
   });
