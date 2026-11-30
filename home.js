@@ -222,19 +222,21 @@ const bkJoin = (xs) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} a
 const bkRefs = (rs) => (rs.length ? ` <span class="bk-grefs">${rs.map((r) => `<span class="ref" data-s="${r.s}" data-e="${r.e}">${esc(r.label)}</span>`).join('')}</span>` : '');
 // 1.7.18: who wrote it, where the book itself does not say, as a study Bible gives it: the name, or Unknown where
 // the witnesses are not agreed. Names only from the oldest records: the Talmud, Baba Bathra 14b-15a (Old Testament)
-// and Irenaeus, Against Heresies (about A.D. 180; New Testament). over: shown even where the book has its own words
+// and Irenaeus, Against Heresies (about A.D. 180; New Testament); src kept here for the record, credited in About.
+// Luke "the beloved physician" (Col. 4:14, Irenaeus 3.14.1); John the apostle, the writer of the Gospel, the three
+// epistles and Revelation (Tidwell). over: shown even where the book has its own words
 // (John's Gospel: "the disciple whom Jesus loved"; 2-3 John: "the elder"), whose verses stay beside it. Tidwell, on
 // John's Gospel: he "also wrote three epistles and Revelation."
-const BOOK_AUTHORS = {"1": {"who": "Moses", "src": "Talmud, Baba Bathra 14b"}, "7": {"who": "Unknown", "src": ""}, "8": {"who": "Unknown", "src": ""}, "9": {"who": "Unknown", "src": ""}, "10": {"who": "Unknown", "src": ""}, "11": {"who": "Unknown", "src": ""}, "12": {"who": "Unknown", "src": ""}, "13": {"who": "Unknown", "src": ""}, "14": {"who": "Unknown", "src": ""}, "15": {"who": "Ezra", "src": "Talmud, Baba Bathra 15a"}, "17": {"who": "Unknown", "src": ""}, "18": {"who": "Unknown", "src": ""}, "25": {"who": "Unknown", "src": ""}, "40": {"who": "Matthew", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1"}, "41": {"who": "John Mark", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1; Tidwell"}, "42": {"who": "Luke", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1"}, "44": {"who": "Luke", "src": "Irenaeus, <i>Against Heresies</i> 3.14.1"}, "58": {"who": "Unknown", "src": ""}, "62": {"who": "John", "src": "Irenaeus, <i>Against Heresies</i> 3.16; Tidwell"}, "43": {"who": "John", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1; Tidwell", "over": 1}, "63": {"who": "John", "src": "Tidwell", "over": 1}, "64": {"who": "John", "src": "Tidwell", "over": 1}};
+const BOOK_AUTHORS = {"1": {"who": "Moses", "src": "Talmud, Baba Bathra 14b"}, "7": {"who": "Unknown", "src": ""}, "8": {"who": "Unknown", "src": ""}, "9": {"who": "Unknown", "src": ""}, "10": {"who": "Unknown", "src": ""}, "11": {"who": "Unknown", "src": ""}, "12": {"who": "Unknown", "src": ""}, "13": {"who": "Unknown", "src": ""}, "14": {"who": "Unknown", "src": ""}, "15": {"who": "Ezra", "src": "Talmud, Baba Bathra 15a"}, "17": {"who": "Unknown", "src": ""}, "18": {"who": "Unknown", "src": ""}, "25": {"who": "Unknown", "src": ""}, "40": {"who": "Matthew the apostle", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1"}, "41": {"who": "John Mark", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1; Tidwell"}, "42": {"who": "Luke the physician", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1"}, "44": {"who": "Luke the physician", "src": "Irenaeus, <i>Against Heresies</i> 3.14.1"}, "58": {"who": "Unknown", "src": ""}, "62": {"who": "John the apostle", "src": "Irenaeus, <i>Against Heresies</i> 3.16; Tidwell"}, "43": {"who": "John the apostle", "src": "Irenaeus, <i>Against Heresies</i> 3.1.1; Tidwell", "over": 1}, "63": {"who": "John the apostle", "src": "Tidwell", "over": 1}, "64": {"who": "John the apostle", "src": "Tidwell", "over": 1}, "66": {"who": "John the apostle", "src": "", "over": 1}};
 function bkGlance(g, bookId) {
   if (!g) return '';
   const line = (label, said, refs, from) => {
     const ans = from && from.over
-      ? `<b class="bk-who">${esc(from.who)}</b>${bkRefs(refs)}<span class="bk-src">${from.src}</span>`
+      ? `<b class="bk-who">${esc(from.who)}</b>${bkRefs(refs)}`
       : said
       ? `${esc(said)}${bkRefs(refs)}`
       : from
-        ? `<b class="bk-who">${esc(from.who)}</b>${from.src ? `<span class="bk-src">${from.src}</span>` : ''}`
+        ? `<b class="bk-who">${esc(from.who)}</b>`
         : '<span class="bk-none">Not named in the book.</span>';
     return `<div class="bk-gl"><div class="bk-gk">${label}</div><div class="bk-gv">${ans}</div></div>`;
   };
