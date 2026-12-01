@@ -568,6 +568,7 @@ function openAbout() {
       <li>Morning and Evening: C. H. Spurgeon (1866, public domain).</li>
       <li>Parallel passages and Old Testament quotations: UBS Parallel Passage Database, © 2023 United Bible Societies, CC BY-SA 4.0.</li>
       <li>People and family links: BibleData by Brady Stephenson, CC BY 4.0.</li>
+      <li>M'Cheyne's reading calendar (1842, public domain), as printed in Andrew Bonar's Memoir and Remains of Robert Murray M'Cheyne.</li>
       <li>Timeline: Theographic Bible Metadata by Robert Rouse, CC BY-SA 4.0 (chronology of Floyd Nolen Jones).</li>
       <li>Icon and opening screen: photo by Yulia Gapeenko on Vecteezy (Free License).</li>
       <li>Listen: the KJV read by the voice "George" from Kokoro, an open-source speech engine (Apache-2.0 licence).</li>
