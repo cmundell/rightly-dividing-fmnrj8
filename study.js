@@ -208,34 +208,96 @@ async function lessonHtml(l) {
 }
 
 // ===================================================================== reading plans
+// 1.7.19: more plans, every day kept in the list (read again, untick), the next reading and where you left off.
+// Plans are plain divisions of the KJV, except the chronological one (below).
 const PLANS = [
   { id: 'year', name: 'Whole Bible in a year', days: 365, books: [1, 66], blurb: 'Genesis to Revelation, about 3–4 chapters a day.' },
+  { id: 'otnt', name: 'Old and New Testament together', days: 365, tracks: [[1, 39], [40, 66]], byVerse: [40, 66], blurb: 'Each day one Old Testament and one New Testament reading; both finished in a year.' },
+  { id: 'chron', name: 'Chronological, in a year', days: 365, order: 'chron', blurb: 'The Bible in the order the events happened, about 3 chapters a day.' },
+  { id: 'b90', name: 'Bible in 90 days', days: 90, books: [1, 66], blurb: 'Genesis to Revelation, about 13 chapters a day.' },
+  { id: 'nt365', name: 'New Testament in a year', days: 365, books: [40, 66], byVerse: [40, 66], blurb: 'Matthew to Revelation, about 22 verses (a chapter or less) a day.' },
   { id: 'nt90', name: 'New Testament in 90 days', days: 90, books: [40, 66], blurb: 'Matthew to Revelation, about 3 chapters a day.' },
   { id: 'gospels40', name: 'Gospels and Acts in 40 days', days: 40, books: [40, 44], blurb: 'The life of Christ and the early church, about 3 chapters a day.' },
+  { id: 'ps30', name: 'Psalms in a month', days: 30, books: [19, 19], blurb: '5 Psalms a day.' },
+  { id: 'pr31', name: 'Proverbs in a month', days: 31, books: [20, 20], monthly: true, blurb: 'One chapter a day, matching the date: Proverbs 1 on the 1st, Proverbs 31 on the 31st.' },
   { id: 'pspr60', name: 'Psalms and Proverbs in 60 days', days: 60, books: [19, 20], blurb: 'Worship and wisdom, about 3 chapters a day.' },
 ];
 
-function planSchedule(plan) {
-  const chapters = [];
-  for (const b of state.books) if (b.id >= plan.books[0] && b.id <= plan.books[1]) for (let c = 1; c <= b.chapters; c++) chapters.push([b.id, c]);
-  const days = [];
-  for (let d = 0; d < plan.days; d++) days.push(chapters.slice(Math.round((d * chapters.length) / plan.days), Math.round(((d + 1) * chapters.length) / plan.days)));
-  return days;
+// The chronological order: every chapter placed by the year the Theographic Bible Metadata (Robert Rouse, CC BY-SA 4.0;
+// the chronology of Floyd Nolen Jones) gives its verses — the middle of its verses' years; a book's chapters kept in order;
+// each Psalm by its own date; an undated chapter with the one before it; Haggai, undated there, with Zechariah.
+const CHRON = '1:1-24 13:1 1:25-50 2:1-2 18:1-42 2:3-40 3:1-27 4:1-20 13:2 4:21-36 5:1-34 6:1-24 7:1-3 8:1-4 7:4-11 9:1-3 7:12-15 9:4-6 7:16-21 9:7-22 19:11-12 19:17-19 19:35-39 19:109 19:140 9:23-24 19:31-34 19:64-65 9:25-27 19:141-145 9:28-31 10:1-2 13:3-8 10:3-7 19:2 19:24 19:68-93 19:96 19:105-106 19:110 19:118 10:8-9 19:108 10:10 19:20-23 10:11-12 19:40-41 19:103-104 10:13-20 19:3-9 19:42-63 10:21-24 11:1 14:1-2 11:2-5 22:1-8 11:6-7 14:3-4 11:8-10 14:5-8 19:97-102 19:135-136 20:1-24 11:11-12 21:1-12 14:9-11 11:13-14 14:12-13 11:15 14:14-16 11:16 14:17 11:17-22 14:18 12:1-2 14:19-20 19:115 12:3-7 14:21 12:8 14:22 12:9-11 14:23 32:1-4 12:12 14:24 12:13 14:25 12:14 14:26 29:1-3 30:1-9 28:1-8 12:15 28:9 23:1-6 14:27 33:1 14:28 23:7-8 12:16 23:9 28:10-11 33:2 14:29-31 28:12-14 12:17 23:10-11 34:1-3 23:12-35 12:18-20 14:32 23:36-56 33:3-7 20:25-31 12:21 23:57-66 14:33 12:22 36:1-3 24:1-2 35:1-3 14:34 24:3-6 12:23 14:35 24:7-10 27:1-2 12:24 14:36 24:11-20 26:1-25 24:21-32 12:25 19:94-95 24:33-43 25:1-5 26:26-31 24:44-47 26:32-39 31:1 24:48-52 27:3 26:40-48 27:4 19:10 19:25-30 19:137-139 19:13-16 27:5-9 13:9-29 19:107 19:111-114 19:116-117 19:66-67 27:10-12 15:1-5 37:1-2 38:1-8 15:6 19:146-150 38:9-14 17:1-2 15:7-9 16:1 15:10 17:3-10 16:2-13 19:1 19:119-134 39:1-4 42:1-2 43:1-2 40:1-4 42:3 41:1 42:4 43:3-4 40:5-9 41:2-6 42:5-8 43:5 41:7-10 42:9-10 43:6 40:10-28 41:11-16 42:11-24 43:7-21 44:1-18 52:1-5 53:1-3 44:19 48:1-6 46:1-16 44:20-24 45:1-16 47:1-13 59:1-5 60:1-5 44:25-28 49:1-6 50:1-4 51:1-4 57:1 58:1-13 54:1-6 56:1-3 55:1-4 61:1-3 65:1 62:1-5 63:1 64:1 66:1-22';
+const chronChapters = () => CHRON.split(' ').flatMap((r) => {
+  const [b, cs] = r.split(':');
+  const [c1, c2] = cs.split('-').map(Number);
+  return Array.from({ length: (c2 || c1) - c1 + 1 }, (_, i) => [Number(b), c1 + i]);
+});
+
+// the New Testament has 260 chapters, fewer than a year's days: plans that spread it over a year divide it by verses
+// (verses in each New Testament chapter, Matthew 1 to Revelation 22)
+const NT_VERSES = '25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20,45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20,80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53,51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25,26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31,32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27,31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24,24,17,18,18,21,18,16,24,15,18,33,21,14,24,21,29,31,26,18,23,22,21,32,33,24,30,30,21,23,29,23,25,18,10,20,13,18,28,12,17,18,20,15,16,16,25,21,18,26,17,22,16,15,15,25,14,18,19,16,14,20,28,13,28,39,40,29,25,27,26,18,17,20,25,25,22,19,14,21,22,18,10,29,24,21,21,13,14,25,20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21'.split(',').map(Number);
+function ntLen(b, c) { // verses in a New Testament chapter
+  let k = 0;
+  for (const bk of state.books) if (bk.id >= 40 && bk.id < b) k += bk.chapters;
+  return NT_VERSES[k + c - 1];
+}
+function byVerses(chs, days) {
+  const flat = []; // [book, chapter, verse]
+  let k = 0;
+  for (const [b, c] of chs) { const n = NT_VERSES[k++]; for (let v = 1; v <= n; v++) flat.push([b, c, v]); }
+  return Array.from({ length: days }, (_, d) => {
+    const part = flat.slice(Math.round((d * flat.length) / days), Math.round(((d + 1) * flat.length) / days));
+    const segs = [];
+    for (const [b, c, v] of part) {
+      const last = segs[segs.length - 1];
+      if (last && last[0] === b && last[1] === c) last[3] = v;
+      else segs.push([b, c, v, v]);
+    }
+    return segs.map(([b, c, v1, v2]) => (v1 === 1 && v2 === NT_VERSES[chs.findIndex(([x, y]) => x === b && y === c)] ? [b, c] : [b, c, v1, v2]));
+  });
 }
 
-function readingLabel(chs) {
+const planCache = new Map();
+function planSchedule(plan) {
+  if (planCache.has(plan.id)) return planCache.get(plan.id);
+  const range = ([a, z]) => {
+    const out = [];
+    for (const b of state.books) if (b.id >= a && b.id <= z) for (let c = 1; c <= b.chapters; c++) out.push([b.id, c]);
+    return out;
+  };
+  const split = (chs, t) => (plan.byVerse && t && t[0] === plan.byVerse[0] ? byVerses(chs, plan.days) : null) || Array.from({ length: plan.days }, (_, d) => chs.slice(Math.round((d * chs.length) / plan.days), Math.round(((d + 1) * chs.length) / plan.days)));
+  let days;
+  if (plan.tracks) { // e.g. one Old Testament and one New Testament reading each day
+    const parts = plan.tracks.map((t) => split(range(t), t));
+    days = Array.from({ length: plan.days }, (_, d) => parts.flatMap((p) => p[d]));
+  } else days = split(plan.order === 'chron' ? chronChapters() : range(plan.books), plan.books);
+  planCache.set(plan.id, days);
+  return days;
+}
+function planText(list, name) {
   const parts = [];
   let i = 0;
-  while (i < chs.length) {
-    const [b, c] = chs[i];
+  while (i < list.length) {
+    const [b, c, v1, v2] = list[i];
+    if (v1) { // part of a chapter, perhaps running on into the next ("Matt 1:23–2:15")
+      const nx = list[i + 1];
+      if (nx && nx[0] === b && nx[1] === c + 1 && (nx[2] || 1) === 1) {
+        parts.push(`${name(b)} ${c}:${v1}–${c + 1}:${nx[3] || ntLen(b, c + 1)}`);
+        i += 2;
+        continue;
+      }
+      parts.push(`${name(b)} ${c}:${v1}–${v2}`);
+      i += 1;
+      continue;
+    }
     let j = i;
-    while (j + 1 < chs.length && chs[j + 1][0] === b && chs[j + 1][1] === chs[j][1] + 1) j++;
-    const ab = state.books[b - 1].abbr;
-    parts.push(j > i ? `${ab} ${c}–${chs[j][1]}` : `${ab} ${c}`);
+    while (j + 1 < list.length && list[j + 1][0] === b && list[j + 1][1] === list[j][1] + 1 && !list[j + 1][2]) j++;
+    parts.push(j > i ? `${name(b)} ${c}–${list[j][1]}` : `${name(b)} ${c}`);
     i = j + 1;
   }
   return parts.join('; ');
 }
+const readingLabel = (list) => planText(list, (b) => state.books[b - 1].abbr);
 
 const todayStr = () => {
   const d = new Date();
@@ -249,11 +311,22 @@ function planStatus() {
   const def = PLANS.find((x) => x.id === p.id);
   if (!def) return null;
   const days = planSchedule(def);
-  const today = Math.min(Math.max(dayIndex(p.start), 0), def.days - 1);
+  if (def.monthly && p.month !== todayStr().slice(0, 7)) { // a new month: Proverbs 1 again
+    if (p.month) { p.done = []; p.doneAt = {}; p.start = `${todayStr().slice(0, 7)}-01`; }
+    p.month = todayStr().slice(0, 7);
+    saveUser(['plan']);
+  }
+  // a monthly plan follows the date (Proverbs 1 on the 1st); days before you began are not "missed"
+  const today = def.monthly ? Math.min(new Date().getDate(), def.days) - 1 : Math.min(Math.max(dayIndex(p.start), 0), def.days - 1);
+  const from = def.monthly && p.start.slice(0, 7) === todayStr().slice(0, 7) ? Number(p.start.slice(8)) - 1 : 0;
   const done = new Set(p.done || []);
   const missed = [];
-  for (let d = 0; d < today; d++) if (!done.has(d)) missed.push(d);
-  return { def, days, today, done, missed, finished: done.size >= def.days };
+  for (let d = from; d < today; d++) if (!done.has(d)) missed.push(d);
+  const at = p.doneAt || {};
+  const last = [...done].sort((x, y) => String(at[y] || '').localeCompare(String(at[x] || '')) || y - x)[0];
+  let next = done.has(today) ? -1 : today; // the next reading: today's, or the first unread day after it
+  if (next < 0) for (let d = today + 1; d < def.days; d++) if (!done.has(d)) { next = d; break; }
+  return { def, days, today, done, missed, finished: done.size >= def.days, last: last == null ? null : { d: last, at: at[last] }, next };
 }
 
 function updatePlanBadge() {
@@ -261,37 +334,67 @@ function updatePlanBadge() {
   $('#btnPlan').classList.toggle('due', !!s && !s.finished && !s.done.has(s.today));
 }
 
-function dayRow(s, d, label) {
+let planFilter = 'all';
+let planEarlier = false; // the list starts a few days before where you are, unless asked for all
+function dayRow(s, d) {
   const chs = s.days[d];
-  return `<div class="pday${s.done.has(d) ? ' done' : ''}">
-    <label class="pcheck"><input type="checkbox" data-day="${d}" ${s.done.has(d) ? 'checked' : ''}/><span>${label}</span></label>
-    <div class="pchaps">${chs.map(([b, c]) => `<button class="pch" data-b="${b}" data-c="${c}">${esc(state.books[b - 1].abbr)} ${c}</button>`).join('')}</div>
+  const read = s.done.has(d);
+  const cls = `pday${read ? ' done' : ''}${d === s.next ? ' next' : ''}${s.missed.includes(d) ? ' late' : ''}`;
+  return `<div class="${cls}" data-pd="${d}">
+    <label class="pcheck" title="${read ? 'Mark as not read' : 'Mark as read'}"><input type="checkbox" data-day="${d}" ${read ? 'checked' : ''}/></label>
+    <div class="pmain"><div class="plabel">Day ${d + 1} <span>· ${planDate(s, d)}</span>${d === s.next ? ' <em>Next</em>' : ''}${s.missed.includes(d) ? ' <em class="late">Catch up</em>' : ''}</div>
+      <button class="pread-l" data-pread="${d}">${esc(readingLabel(chs))}</button></div>
+    ${read ? `<button class="pagain" data-pread="${d}">Read again</button>` : ''}
   </div>`;
+}
+function planDate(s, d) {
+  const x = new Date(`${s.def.monthly ? `${todayStr().slice(0, 7)}-01` : state.plan.start}T00:00:00`);
+  x.setDate(x.getDate() + d);
+  return x.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function whenAgo(iso) {
+  if (!iso) return '';
+  const n = Math.round((new Date(`${todayStr()}T00:00:00`) - new Date(`${iso.slice(0, 10)}T00:00:00`)) / 86400000);
+  return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`;
 }
 
 function openPlan() {
+  if (!$('#modal').classList.contains('m-plan') || $('#modal').hidden) planEarlier = false; // fresh each time it opens
   const s = planStatus();
   if (!s) {
     openModal(`<div class="kicker">Reading plan</div><h2 class="m-title">Choose a plan</h2>
-      <p class="hint">Each day's reading opens right in the app. Tick it off when you're done; you can catch up on missed days any time.</p>
-      <div class="plan-list">${PLANS.map((p) => `<button class="plan-opt" data-plan="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>`, 'm-plan');
+      <p class="hint">Each day's reading opens right in the app, dated from the day you start. Tick it off when you're done; every day stays in the list to read again or catch up.</p>
+      <div class="plan-list">${PLANS.map((p) => `<button class="plan-opt" data-plan="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>
+      <p class="hint">The chronological plan follows the dates of the Theographic Bible Metadata (Robert Rouse, CC BY-SA 4.0), after the chronology of Floyd Nolen Jones.</p>`, 'm-plan');
     return;
   }
   const pct = Math.round((s.done.size / s.def.days) * 100);
-  const date = (d) => {
-    const x = new Date(`${state.plan.start}T00:00:00`);
-    x.setDate(x.getDate() + d);
-    return x.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-  };
-  const upcoming = [];
-  for (let d = s.today + 1; d < Math.min(s.def.days, s.today + 4); d++) upcoming.push(dayRow(s, d, `Day ${d + 1} · ${date(d)}`));
+  const n = s.next;
+  const card = s.finished
+    ? '<div class="pdone">Plan complete — well done!</div>'
+    : n >= 0
+      ? `<div class="pnext"><div class="pn-k">${n === s.today ? 'Today' : 'Next reading'} · Day ${n + 1}</div>
+         <div class="pn-v">${esc(readingLabel(s.days[n]))}</div>
+         <div class="pn-b"><button class="primary" data-pread="${n}">Read now</button><button data-pmark="${n}">Mark read</button></div></div>`
+      : '';
+  const last = s.last ? `<div class="hint plast">Last read: <b>Day ${s.last.d + 1}</b>, ${esc(readingLabel(s.days[s.last.d]))}${s.last.at ? ` · ${whenAgo(s.last.at)}` : ''}</div>` : '';
+  const pill = (k, t) => `<button class="pf${planFilter === k ? ' on' : ''}" data-pfilter="${k}">${t}</button>`;
+  const show = (d) => planFilter === 'all' || (planFilter === 'read' ? s.done.has(d) : !s.done.has(d));
+  const anchor = n >= 0 ? n : s.last ? s.last.d : 0;
+  const from = planFilter === 'all' && !planEarlier ? Math.max(0, Math.min(anchor - 3, ...(s.missed.length ? [s.missed[0]] : []))) : 0;
+  const groups = [];
+  if (from > 0) groups.push(`<button class="pearlier" data-act="planEarlier">Show earlier days (Days 1–${from})</button>`);
+  for (let g = Math.floor(from / 10) * 10; g < s.def.days; g += 10) {
+    const rows = [];
+    for (let d = Math.max(g, from); d < Math.min(g + 10, s.def.days); d++) if (show(d)) rows.push(dayRow(s, d));
+    if (rows.length) groups.push(`<div class="pgroup">Days ${g + 1}–${Math.min(g + 10, s.def.days)}</div>${rows.join('')}`);
+  }
   openModal(`<div class="kicker">Reading plan</div><h2 class="m-title">${esc(s.def.name)}</h2>
     <div class="pbar"><div style="width:${pct}%"></div></div>
     <div class="hint">${s.done.size} of ${s.def.days} days read (${pct}%) · started ${new Date(`${state.plan.start}T00:00:00`).toLocaleDateString()}${s.missed.length ? ` · <b class="behind">${s.missed.length} day${s.missed.length === 1 ? '' : 's'} to catch up</b>` : ''}</div>
-    ${s.finished ? '<div class="pdone">Plan complete — well done!</div>' : ''}
-    <div class="section-title">Today — Day ${s.today + 1}</div>${dayRow(s, s.today, readingLabel(s.days[s.today]))}
-    ${s.missed.length ? `<div class="section-title">Catch up</div>${s.missed.slice(0, 5).map((d) => dayRow(s, d, `Day ${d + 1} · ${date(d)} — ${readingLabel(s.days[d])}`)).join('')}${s.missed.length > 5 ? `<div class="hint">…and ${s.missed.length - 5} more</div>` : ''}` : ''}
-    ${upcoming.length ? `<div class="section-title">Coming up</div>${upcoming.join('')}` : ''}
+    ${card}${last}
+    <div class="pfilters">${pill('all', 'All days')}${pill('unread', `Not read (${s.def.days - s.done.size})`)}${pill('read', `Read (${s.done.size})`)}</div>
+    <div class="plist">${groups.join('') || '<p class="hint">None here.</p>'}</div>
     <div class="plan-foot"><button data-act="planReset" class="danger">Change or restart plan</button></div>`, 'm-plan');
 }
 
@@ -447,6 +550,24 @@ function tourMove(d) {
 }
 
 // ===================================================================== events
+// tick or untick a plan day, keeping your place in the list
+function setPlanDay(d, read) {
+  if (!state.plan) return;
+  const done = new Set(state.plan.done || []);
+  const at = { ...(state.plan.doneAt || {}) };
+  if (read) { done.add(d); at[d] = new Date().toISOString(); } else { done.delete(d); delete at[d]; }
+  state.plan.done = [...done].sort((a, b) => a - b);
+  state.plan.doneAt = at;
+  saveUser(['plan']);
+  updatePlanBadge();
+  if (read) { const s = planStatus(); if (s) for (const [b, c] of s.days[d] || []) if (typeof markRead === 'function') markRead(b, c); }
+  const card = $('.modal-card');
+  const y = card ? card.scrollTop : 0;
+  openPlan();
+  if ($('.modal-card')) $('.modal-card').scrollTop = y;
+  toast(read ? `Day ${d + 1} marked read` : `Day ${d + 1} marked not read`);
+}
+
 function wireV32() {
   $('#btnFocus').addEventListener('click', toggleFocus);
   $('#btnPlan').addEventListener('click', openPlan);
@@ -456,7 +577,8 @@ function wireV32() {
     if (e.target.id === 'modal' || e.target.closest('.modal-x')) return closeModal();
     const p = e.target.closest('[data-plan]');
     if (p) {
-      state.plan = { id: p.dataset.plan, start: todayStr(), done: [] };
+      state.plan = { id: p.dataset.plan, start: todayStr(), done: [], doneAt: {} };
+      planFilter = 'all';
       saveUser(['plan']);
       updatePlanBadge();
       return openPlan();
@@ -464,9 +586,20 @@ function wireV32() {
     const ch = e.target.closest('.pch');
     if (ch) {
       closeModal();
-      return go({ book: Number(ch.dataset.b), ch: Number(ch.dataset.c), vs: 1 });
+      return go({ book: Number(ch.dataset.b), ch: Number(ch.dataset.c), vs: Number(ch.dataset.v) || 1 });
     }
+    const pr = e.target.closest('[data-pread]'); // Read now / Read again: the day's first chapter
+    if (pr) {
+      const s = planStatus();
+      const [b, c, v] = (s && s.days[Number(pr.dataset.pread)][0]) || [];
+      if (b) { closeModal(); return go({ book: b, ch: c, vs: v || 1 }); }
+    }
+    const pm = e.target.closest('[data-pmark]');
+    if (pm) return setPlanDay(Number(pm.dataset.pmark), true);
+    const pf = e.target.closest('[data-pfilter]');
+    if (pf) { planFilter = pf.dataset.pfilter; const y = $('.modal-card').scrollTop; openPlan(); $('.modal-card').scrollTop = y; return; }
     const a = e.target.closest('[data-act]');
+    if (a && a.dataset.act === 'planEarlier') { planEarlier = true; const y = $('.modal-card').scrollTop; openPlan(); $('.modal-card').scrollTop = y; return; }
     if (a && a.dataset.act === 'planReset') {
       if (confirm('Stop this plan and choose a new one? Your progress on it will be cleared.')) {
         state.plan = null;
@@ -480,17 +613,7 @@ function wireV32() {
   $('#modal').addEventListener('change', (e) => {
     const cb = e.target.closest('[data-day]');
     if (!cb || !state.plan) return;
-    const d = Number(cb.dataset.day);
-    const done = new Set(state.plan.done || []);
-    if (cb.checked) done.add(d);
-    else done.delete(d);
-    state.plan.done = [...done].sort((a, b) => a - b);
-    saveUser(['plan']);
-    updatePlanBadge();
-    const y = $('.modal-card').scrollTop;
-    openPlan();
-    $('.modal-card').scrollTop = y;
-    if (cb.checked) toast('Reading marked complete');
+    setPlanDay(Number(cb.dataset.day), cb.checked);
   });
 
   // + Lesson button on the Refs tab

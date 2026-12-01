@@ -133,14 +133,7 @@ async function openToday() {
 }
 
 function planLabel(list) {
-  if (!list.length) return '';
-  const byBook = [];
-  for (const [b, c] of list) {
-    const last = byBook[byBook.length - 1];
-    if (last && last.b === b && last.c2 === c - 1) last.c2 = c;
-    else byBook.push({ b, c1: c, c2: c });
-  }
-  return byBook.map((x) => `${bookName(x.b)} ${x.c1}${x.c2 !== x.c1 ? `–${x.c2}` : ''}`).join('; ');
+  return planText(list, bookName); // study.js: whole chapters, or verses for part of one
 }
 
 function sheetPage(title, inner) {

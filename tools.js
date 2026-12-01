@@ -918,12 +918,7 @@ function wireV37() {
       setContrast(hc.dataset.hc === 'on');
       return openReadingOptions();
     }
-    // ticking off a plan day marks its chapters read
-    const day = t.closest('input[data-day]');
-    if (day && day.checked) {
-      const s = planStatus && planStatus();
-      if (s) for (const [b, c] of s.days[Number(day.dataset.day)] || []) markRead(b, c);
-    }
+    // (ticking off a plan day marks its chapters read: setPlanDay, in study.js)
   });
   $('#modal').addEventListener('input', (e) => {
     if (e.target.id !== 'tlFilter') return;

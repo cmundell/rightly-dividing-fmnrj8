@@ -1436,3 +1436,31 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .bk-who { display: block; font-size: 16px; color: var(--accent); }
 .bk-nb { display: block; font-size: 12.5px; }
 .bk-gv .bk-src { display: block; margin-top: 2px; }
+
+/* reading plans (1.7.19): next reading, last read, every day */
+.pnext { border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 12px 0 6px; background: var(--paper); }
+.pn-k { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+.pn-v { font-size: 18px; font-weight: 700; color: var(--accent); margin: 2px 0 10px; }
+.pn-b { display: flex; gap: 8px; }
+.pn-b button { border: 1px solid var(--rule); background: var(--bg); border-radius: 8px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); }
+.pn-b button.primary { flex: 1; background: var(--accent); border-color: var(--accent); color: #fff; }
+.plast { margin: 4px 0 10px; }
+.pfilters { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.pf { border: 1px solid var(--rule); background: var(--bg); color: var(--ink-soft); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.pf.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.pgroup { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; }
+.plist .pday { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; margin-bottom: 6px; }
+.plist .pday .pcheck { padding-top: 2px; }
+.plist .pmain { flex: 1; min-width: 0; }
+.plist .plabel { font-weight: 600; font-size: 14px; }
+.plist .plabel span { font-weight: 400; color: var(--ink-soft); font-size: 12.5px; }
+.plist .plabel em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-left: 4px; }
+.plist .plabel em.late { color: var(--link); background: var(--chip); }
+.plist .pchaps { margin: 6px 0 0; }
+.plist .pday.next { border-color: var(--accent); }
+.plist .pday.done .plabel { color: var(--ink-soft); }
+.pagain { border: 1px solid var(--rule); background: var(--bg); color: var(--link); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.pread-l { display: block; margin-top: 3px; border: 0; background: none; padding: 0; font: inherit; font-size: 15px; color: var(--link); cursor: pointer; text-align: left; }
+.pread-l:hover { text-decoration: underline; }
+.plist .pday { align-items: center; padding: 8px 10px; }
+.pearlier { display: block; width: 100%; margin: 10px 0 4px; border: 1px dashed var(--rule); background: none; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; color: var(--link); cursor: pointer; }
