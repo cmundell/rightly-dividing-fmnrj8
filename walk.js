@@ -107,8 +107,10 @@ async function openToday() {
   const open = state.prayers.filter((p) => !p.answered).length;
   const hr = new Date().getHours();
   const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const ps = typeof planStatus === 'function' ? planStatus() : null;
-  const planToday = ps && !ps.finished ? ps.days[ps.today] || [] : [];
+  const allPlans = typeof planStatus === 'function' ? [state.plan, ...(state.plans || [])].filter(Boolean).map((p) => planStatus(p)).filter(Boolean) : [];
+  const planLine = (s) => (s.finished ? `${esc(s.def.name)}: finished — well done`
+    : s.next < 0 ? `${esc(s.def.name)}: all caught up`
+    : `${s.next === s.today ? 'Today' : 'Next'}, Day ${s.next + 1}: ${esc(planLabel(s.days[s.next]))}${s.missed.length ? ` · ${s.missed.length} to catch up` : ''}`);
   const name = state.settings.name;
   const bk = state.books[(state.cur.book || 1) - 1];
   openModal(`<div class="kicker">${esc(longDate(today))}</div>
@@ -118,7 +120,7 @@ async function openToday() {
     <div class="td-tiles">
       ${FEATURES.prayer === false ? '' : `<button data-td="prayers"><b>Prayer list</b><span>${open ? `${open} request${open === 1 ? '' : 's'} you are praying for` : 'Keep a list of what you are praying for'}</span></button>`}
       <button data-td="memory"><b>Memory verses</b><span>${due ? `${due} to practise today` : `${Object.keys(state.memory || {}).length || 'No'} verse${Object.keys(state.memory || {}).length === 1 ? '' : 's'} hidden in your heart`}</span></button>
-      <button data-td="plan"><b>Reading plan</b><span>${planToday.length ? `Day ${ps.today + 1} of ${ps.def.days}: ${esc(planLabel(planToday))}` : ps && ps.finished ? 'Plan finished — well done' : 'Choose a plan to read through the Bible'}</span></button>
+      <button data-td="plan"><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b>${allPlans.length ? allPlans.map((s) => `<span>${allPlans.length > 1 ? `<i>${esc(s.def.name)}</i> · ` : ''}${planLine(s)}</span>`).join('') : '<span>Choose a plan to read through the Bible</span>'}</button>
       <button data-td="daily"><b>Devotional</b><span>Spurgeon's Morning and Evening for today</span></button>
       <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read, print or share</span></button>
     </div>

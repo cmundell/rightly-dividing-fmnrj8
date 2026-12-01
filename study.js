@@ -20,6 +20,7 @@ const v32 = { marksView: 'all', lessonId: null, tour: null, plansCache: null };
     prevInit(u);
     state.lessons = Array.isArray(u.lessons) ? u.lessons : [];
     state.plan = u.plan || null;
+    state.plans = Array.isArray(u.plans) ? u.plans.filter((p) => p && p.id && (!state.plan || p.id !== state.plan.id)) : []; // the other plans you keep
   };
   const prevOnVerse = window.v3OnVerse;
   window.v3OnVerse = (id, x) => {
@@ -305,8 +306,7 @@ const todayStr = () => {
 };
 const dayIndex = (start) => Math.floor((new Date(`${todayStr()}T00:00:00`) - new Date(`${start}T00:00:00`)) / 86400000);
 
-function planStatus() {
-  const p = state.plan;
+function planStatus(p = state.plan) {
   if (!p) return null;
   const def = PLANS.find((x) => x.id === p.id);
   if (!def) return null;
@@ -314,7 +314,7 @@ function planStatus() {
   if (def.monthly && p.month !== todayStr().slice(0, 7)) { // a new month: Proverbs 1 again
     if (p.month) { p.done = []; p.doneAt = {}; p.start = `${todayStr().slice(0, 7)}-01`; }
     p.month = todayStr().slice(0, 7);
-    saveUser(['plan']);
+    saveUser(['plan', 'plans']);
   }
   // a monthly plan follows the date (Proverbs 1 on the 1st); days before you began are not "missed"
   const today = def.monthly ? Math.min(new Date().getDate(), def.days) - 1 : Math.min(Math.max(dayIndex(p.start), 0), def.days - 1);
@@ -326,15 +326,39 @@ function planStatus() {
   const last = [...done].sort((x, y) => String(at[y] || '').localeCompare(String(at[x] || '')) || y - x)[0];
   let next = done.has(today) ? -1 : today; // the next reading: today's, or the first unread day after it
   if (next < 0) for (let d = today + 1; d < def.days; d++) if (!done.has(d)) { next = d; break; }
-  return { def, days, today, done, missed, finished: done.size >= def.days, last: last == null ? null : { d: last, at: at[last] }, next };
+  return { def, days, today, done, missed, finished: done.size >= def.days, last: last == null ? null : { d: last, at: at[last] }, next, plan: p };
 }
 
 function updatePlanBadge() {
-  const s = planStatus();
-  $('#btnPlan').classList.toggle('due', !!s && !s.finished && !s.done.has(s.today));
+  const due = [state.plan, ...(state.plans || [])].filter(Boolean).some((p) => { const s = planStatus(p); return s && !s.finished && !s.done.has(s.today); });
+  $('#btnPlan').classList.toggle('due', due);
+  if (typeof refreshPlanBar === 'function') refreshPlanBar();
+}
+
+// ---- 1.7.19: at the end of a plan's reading, mark the day read without leaving the chapter
+function refreshPlanBar() {
+  const old = $('#planBar');
+  if (old) old.remove();
+  const foot = $('#readerInner .chapter-foot');
+  if (!foot || !state.cur) return;
+  const { book, ch } = state.cur;
+  const hits = [];
+  for (const p of [state.plan, ...(state.plans || [])].filter(Boolean)) {
+    const s = planStatus(p);
+    if (!s || s.finished) continue;
+    for (const d of new Set([...s.missed, s.today, s.next].filter((x) => x >= 0))) {
+      const last = s.days[d][s.days[d].length - 1];
+      if (!s.done.has(d) && last && last[0] === book && last[1] === ch) hits.push({ s, d });
+    }
+  }
+  if (!hits.length) return;
+  foot.insertAdjacentHTML('beforebegin', `<div id="planBar" class="planbar">${hits.map(({ s, d }) =>
+    `<div><span>End of <b>Day ${d + 1}</b>${[state.plan, ...(state.plans || [])].filter(Boolean).length > 1 ? ` · ${esc(s.def.name)}` : ''} · ${esc(readingLabel(s.days[d]))}</span>
+      <button data-pbmark="${d}" data-pid="${s.def.id}">Mark read</button></div>`).join('')}</div>`);
 }
 
 let planFilter = 'all';
+let planChoosing = false; // the list of plans to add
 let planEarlier = false; // the list starts a few days before where you are, unless asked for all
 function dayRow(s, d) {
   const chs = s.days[d];
@@ -359,12 +383,14 @@ function whenAgo(iso) {
 }
 
 function openPlan() {
-  if (!$('#modal').classList.contains('m-plan') || $('#modal').hidden) planEarlier = false; // fresh each time it opens
-  const s = planStatus();
+  if (!$('#modal').classList.contains('m-plan') || $('#modal').hidden) { planEarlier = false; planChoosing = false; } // fresh each time it opens
+  const s = planChoosing ? null : planStatus();
   if (!s) {
-    openModal(`<div class="kicker">Reading plan</div><h2 class="m-title">Choose a plan</h2>
-      <p class="hint">Each day's reading opens right in the app, dated from the day you start. Tick it off when you're done; every day stays in the list to read again or catch up.</p>
-      <div class="plan-list">${PLANS.map((p) => `<button class="plan-opt" data-plan="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>
+    const have = new Set([state.plan, ...(state.plans || [])].filter(Boolean).map((p) => p.id));
+    openModal(`<div class="kicker">Reading plan</div><h2 class="m-title">${have.size ? 'Add a plan' : 'Choose a plan'}</h2>
+      <p class="hint">Each day's reading opens right in the app, dated from the day you start. Tick it off when you're done; every day stays in the list to read again or catch up.${have.size ? ' Your other plans carry on alongside.' : ''}</p>
+      ${have.size ? '<button class="pearlier" data-act="planChooseBack">‹ Back to your plans</button>' : ''}
+      <div class="plan-list">${PLANS.map((p) => `<button class="plan-opt${have.has(p.id) ? ' have' : ''}" data-plan="${p.id}"><b>${esc(p.name)}${have.has(p.id) ? ' <em>Reading</em>' : ''}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>
       <p class="hint">The chronological plan follows the dates of the Theographic Bible Metadata (Robert Rouse, CC BY-SA 4.0), after the chronology of Floyd Nolen Jones.</p>`, 'm-plan');
     return;
   }
@@ -389,13 +415,17 @@ function openPlan() {
     for (let d = Math.max(g, from); d < Math.min(g + 10, s.def.days); d++) if (show(d)) rows.push(dayRow(s, d));
     if (rows.length) groups.push(`<div class="pgroup">Days ${g + 1}–${Math.min(g + 10, s.def.days)}</div>${rows.join('')}`);
   }
-  openModal(`<div class="kicker">Reading plan</div><h2 class="m-title">${esc(s.def.name)}</h2>
+  const mine = [state.plan, ...(state.plans || [])].filter(Boolean);
+  const tabs = `<div class="ptabs">${mine.map((p) => { const d = PLANS.find((x) => x.id === p.id); return d ? `<button class="ptab${p === state.plan ? ' on' : ''}" data-pswitch="${p.id}">${esc(d.name)}</button>` : ''; }).join('')}<button class="ptab add" data-act="planAdd">+ Add a plan</button></div>`;
+  const catchUp = !s.def.monthly && s.missed.length >= 2
+    ? `<button class="pcatch" data-act="planCatchUp">Catch me up: move the dates so Day ${s.missed[0] + 1} is today (nothing you have read is lost)</button>` : '';
+  openModal(`<div class="kicker">Reading plan${mine.length > 1 ? 's' : ''}</div>${tabs}<h2 class="m-title">${esc(s.def.name)}</h2>
     <div class="pbar"><div style="width:${pct}%"></div></div>
     <div class="hint">${s.done.size} of ${s.def.days} days read (${pct}%) · started ${new Date(`${state.plan.start}T00:00:00`).toLocaleDateString()}${s.missed.length ? ` · <b class="behind">${s.missed.length} day${s.missed.length === 1 ? '' : 's'} to catch up</b>` : ''}</div>
-    ${card}${last}
+    ${card}${last}${catchUp}
     <div class="pfilters">${pill('all', 'All days')}${pill('unread', `Not read (${s.def.days - s.done.size})`)}${pill('read', `Read (${s.done.size})`)}</div>
     <div class="plist">${groups.join('') || '<p class="hint">None here.</p>'}</div>
-    <div class="plan-foot"><button data-act="planReset" class="danger">Change or restart plan</button></div>`, 'm-plan');
+    <div class="plan-foot"><button data-act="planReset" class="danger">Stop this plan</button></div>`, 'm-plan');
 }
 
 // ===================================================================== How to… (the help page; it was Quick Start)
@@ -551,16 +581,18 @@ function tourMove(d) {
 
 // ===================================================================== events
 // tick or untick a plan day, keeping your place in the list
-function setPlanDay(d, read) {
-  if (!state.plan) return;
-  const done = new Set(state.plan.done || []);
-  const at = { ...(state.plan.doneAt || {}) };
+function setPlanDay(d, read, pid) {
+  const p = pid ? [state.plan, ...(state.plans || [])].find((x) => x && x.id === pid) : state.plan;
+  if (!p) return;
+  const done = new Set(p.done || []);
+  const at = { ...(p.doneAt || {}) };
   if (read) { done.add(d); at[d] = new Date().toISOString(); } else { done.delete(d); delete at[d]; }
-  state.plan.done = [...done].sort((a, b) => a - b);
-  state.plan.doneAt = at;
-  saveUser(['plan']);
+  p.done = [...done].sort((a, b) => a - b);
+  p.doneAt = at;
+  saveUser(['plan', 'plans']);
   updatePlanBadge();
-  if (read) { const s = planStatus(); if (s) for (const [b, c] of s.days[d] || []) if (typeof markRead === 'function') markRead(b, c); }
+  if (read) { const s = planStatus(p); if (s) for (const [b, c] of s.days[d] || []) if (typeof markRead === 'function') markRead(b, c); }
+  if ($('#modal').hidden || !$('#modal').classList.contains('m-plan')) { toast(read ? `Day ${d + 1} marked read` : `Day ${d + 1} marked not read`); return; }
   const card = $('.modal-card');
   const y = card ? card.scrollTop : 0;
   openPlan();
@@ -569,6 +601,11 @@ function setPlanDay(d, read) {
 }
 
 function wireV32() {
+  { const prevAfter = window.v3AfterChapter; window.v3AfterChapter = () => { if (prevAfter) prevAfter(); refreshPlanBar(); }; }
+  $('#readerInner').addEventListener('click', (e) => {
+    const pb = e.target.closest('[data-pbmark]');
+    if (pb) { e.stopPropagation(); setPlanDay(Number(pb.dataset.pbmark), true, pb.dataset.pid); }
+  });
   $('#btnFocus').addEventListener('click', toggleFocus);
   $('#btnPlan').addEventListener('click', openPlan);
 
@@ -576,13 +613,27 @@ function wireV32() {
   $('#modal').addEventListener('click', async (e) => {
     if (e.target.id === 'modal' || e.target.closest('.modal-x')) return closeModal();
     const p = e.target.closest('[data-plan]');
-    if (p) {
-      state.plan = { id: p.dataset.plan, start: todayStr(), done: [], doneAt: {} };
+    if (p) { // add a plan (or go to it, if you have it already); the others carry on
+      const id = p.dataset.plan;
+      planChoosing = false;
       planFilter = 'all';
-      saveUser(['plan']);
+      const had = [state.plan, ...(state.plans || [])].filter(Boolean).find((x) => x.id === id);
+      const fresh = had || { id, start: todayStr(), done: [], doneAt: {} };
+      state.plans = [state.plan, ...(state.plans || [])].filter((x) => x && x.id !== id);
+      state.plan = fresh;
+      saveUser(['plan', 'plans']);
       updatePlanBadge();
       return openPlan();
     }
+    const sw = e.target.closest('[data-pswitch]');
+    if (sw) { // show another of your plans
+      const id = sw.dataset.pswitch;
+      const to = (state.plans || []).find((x) => x.id === id);
+      if (to) { state.plans = [state.plan, ...state.plans.filter((x) => x !== to)]; state.plan = to; planFilter = 'all'; saveUser(['plan', 'plans']); }
+      return openPlan();
+    }
+    const pb = e.target.closest('[data-pbmark]');
+    if (pb) return setPlanDay(Number(pb.dataset.pbmark), true, pb.dataset.pid);
     const ch = e.target.closest('.pch');
     if (ch) {
       closeModal();
@@ -600,10 +651,27 @@ function wireV32() {
     if (pf) { planFilter = pf.dataset.pfilter; const y = $('.modal-card').scrollTop; openPlan(); $('.modal-card').scrollTop = y; return; }
     const a = e.target.closest('[data-act]');
     if (a && a.dataset.act === 'planEarlier') { planEarlier = true; const y = $('.modal-card').scrollTop; openPlan(); $('.modal-card').scrollTop = y; return; }
-    if (a && a.dataset.act === 'planReset') {
-      if (confirm('Stop this plan and choose a new one? Your progress on it will be cleared.')) {
-        state.plan = null;
+    if (a && a.dataset.act === 'planAdd') { planChoosing = true; return openPlan(); }
+    if (a && a.dataset.act === 'planChooseBack') { planChoosing = false; return openPlan(); }
+    if (a && a.dataset.act === 'planCatchUp' && state.plan) {
+      const s = planStatus();
+      const first = s && s.missed[0];
+      if (first != null && confirm(`Move this plan's dates so Day ${first + 1} is today? Everything you have read stays ticked; the plan finishes ${s.today - first} day${s.today - first === 1 ? '' : 's'} later.`)) {
+        const d = new Date(`${todayStr()}T00:00:00`);
+        d.setDate(d.getDate() - first);
+        state.plan.start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         saveUser(['plan']);
+        updatePlanBadge();
+        toast(`Day ${first + 1} is today`);
+        openPlan();
+      }
+      return;
+    }
+    if (a && a.dataset.act === 'planReset') {
+      const name = (PLANS.find((x) => x.id === (state.plan || {}).id) || {}).name || 'this plan';
+      if (confirm(`Stop ${name}? Your progress on it will be cleared.${(state.plans || []).length ? ' Your other plans carry on.' : ''}`)) {
+        state.plan = (state.plans || []).shift() || null;
+        saveUser(['plan', 'plans']);
         updatePlanBadge();
         openPlan();
       }

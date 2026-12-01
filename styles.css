@@ -1464,3 +1464,15 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .pread-l:hover { text-decoration: underline; }
 .plist .pday { align-items: center; padding: 8px 10px; }
 .pearlier { display: block; width: 100%; margin: 10px 0 4px; border: 1px dashed var(--rule); background: none; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; color: var(--link); cursor: pointer; }
+
+/* several plans, catch me up, end-of-reading bar (1.7.19) */
+.ptabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+.ptab { border: 1px solid var(--rule); background: var(--bg); color: var(--ink-soft); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.ptab.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.ptab.add { border-style: dashed; color: var(--link); }
+.plan-opt.have { border-color: var(--accent); }
+.plan-opt em { font-style: normal; font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+.pcatch { display: block; width: 100%; text-align: left; margin: 6px 0 4px; border: 1px solid var(--gold); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.planbar { margin: 18px 0 8px; display: flex; flex-direction: column; gap: 8px; }
+.planbar > div { display: flex; align-items: center; gap: 12px; justify-content: space-between; border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; background: var(--accent-soft); font: 14px var(--ui); color: var(--ink); }
+.planbar button { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px; font: 600 14px var(--ui); cursor: pointer; white-space: nowrap; }
