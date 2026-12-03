@@ -123,7 +123,7 @@ async function openToday() {
       <button data-td="plan"><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b>${allPlans.length ? allPlans.map((s) => `<span>${allPlans.length > 1 ? `<i>${esc(s.def.name)}</i> · ` : ''}${planLine(s)}</span>`).join('') : '<span>Choose a plan to read through the Bible</span>'}</button>
       <button data-td="daily"><b>Devotional</b><span>Spurgeon's Morning and Evening for today</span></button>
       <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read or share</span></button>
-      <button data-td="tour" class="td-tour"><b>&#9654; Watch the full tour</b><span>New here, or not sure what the app can do? About 5 minutes · needs the internet</span></button>
+      <button data-td="tour" class="td-tour"><b>&#9654; Watch the full tour</b><span>New here, or not sure what the app can do? About 5 minutes · needs the internet the first time</span></button>
     </div>
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
       <div class="td-mem-v"><b>${esc(first.label)}</b> ${esc(first.text.length > 160 ? `${first.text.slice(0, 160).replace(/\s+\S*$/, '')}…` : first.text)}</div>
@@ -133,6 +133,7 @@ async function openToday() {
       <span>${w.streak} day${w.streak === 1 ? '' : 's'} in a row${MILESTONES[w.streak] ? ` — ${MILESTONES[w.streak]}` : ''}</span>
       <span>${w.all} day${w.all === 1 ? '' : 's'} in all</span>
     </div>`, 'm-today');
+  if (typeof paintTourTile === 'function') paintTourTile();
 }
 
 function planLabel(list) {
@@ -897,14 +898,42 @@ function wireV39() {
 
 wireV39();
 
-// 1.7.28: the full tour, a captioned video of everything the app does (media/full-tour.mp4, on the website; not kept
-// offline, so it does not add to the app's download). Music: "Jesus Paid It All", Overbrook, Pixabay licence.
-function openFullTour() {
+// 1.7.28: the full tour, a captioned video of everything the app does (media/full-tour.mp4, on the website).
+// 1.7.30: the first time it is watched it also saves itself on the device, in its own store (sts-media), which app
+// updates leave alone; after that it plays offline. TOUR_KEY changes only when the video itself is made again.
+// Music: "Jesus Paid It All", Overbrook, Pixabay licence.
+const TOUR_KEY = 'full-tour-2';
+const tourSaved = async () => {
+  try { return 'caches' in window && !!(await (await caches.open('sts-media')).match(TOUR_KEY)); } catch { return false; }
+};
+async function saveTour() {
+  try {
+    if (!('caches' in window) || (await tourSaved())) return;
+    const res = await fetch('media/full-tour.mp4', { cache: 'no-store' });
+    if (!res.ok) return;
+    const c = await caches.open('sts-media');
+    await c.put(TOUR_KEY, new Response(await res.blob(), { headers: { 'Content-Type': 'video/mp4' } }));
+    for (const k of await c.keys()) if (!k.url.endsWith(`/${TOUR_KEY}`)) await c.delete(k); // an older tour, if any
+    paintTourTile();
+  } catch { /* offline: it will save next time */ }
+}
+async function paintTourTile() {
+  const t = document.querySelector('[data-td="tour"] span');
+  if (t) t.textContent = (await tourSaved())
+    ? 'New here, or not sure what the app can do? About 5 minutes · saved on this device'
+    : 'New here, or not sure what the app can do? About 5 minutes · needs the internet the first time';
+}
+async function openFullTour() {
+  const hit = 'caches' in window ? await (await caches.open('sts-media')).match(TOUR_KEY).catch(() => null) : null;
+  const src = hit ? URL.createObjectURL(await hit.blob()) : 'media/full-tour.mp4';
   openModal(`<div class="kicker">Rightly Dividing</div><h2 class="m-title">The full tour</h2>
-    <video class="tour-video" src="media/full-tour.mp4" poster="media/full-tour.jpg" controls playsinline preload="metadata"></video>
-    <p class="hint">About 5 minutes. Needs the internet. Music: “Jesus Paid It All” (Overbrook, Pixabay).</p>`, 'm-tour');
+    <video class="tour-video" src="${src}" ${hit ? 'preload="auto"' : 'poster="media/full-tour.jpg" preload="metadata"'} controls playsinline></video>
+    <p class="hint">About 5 minutes.${hit ? ' Saved on this device.' : ' Saving it on this device as you watch, so next time it works offline.'} Music: “Jesus Paid It All” (Overbrook, Pixabay).</p>`, 'm-tour');
   const v = $('#modal .tour-video');
-  if (v) v.addEventListener('error', () => { v.replaceWith(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'The tour needs the internet. Try again when you are online.' })); }, { once: true });
+  if (v && !hit) {
+    v.addEventListener('error', () => { v.replaceWith(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'The tour needs the internet the first time. Try again when you are online.' })); }, { once: true });
+    saveTour();
+  }
 }
 // the video stops when its window closes or another opens in its place
 new MutationObserver(() => {
