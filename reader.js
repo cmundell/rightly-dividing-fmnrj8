@@ -1145,6 +1145,7 @@ function injectVerseTools(id) {
       <span class="lbl">Highlight</span>
       ${HL_COLORS.map((c) => `<button class="dot hl-${c}${cur === c ? ' on' : ''}" data-hl="${c}" title="${esc(hlName(c))}" aria-label="${esc(hlName(c))}"></button>`).join('')}
       <button class="dot none${cur ? '' : ' on'}" data-hl="" title="No highlight">&times;</button>
+      <button class="v3kw" data-v3kw="${id}" title="Mark a word through the book">Mark a word…</button>
     </div>`
   );
 }

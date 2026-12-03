@@ -1538,3 +1538,4 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .m-kw .kwl textarea { display: block; width: 100%; min-height: 42px; text-align: left; white-space: pre-wrap; font: 400 16px/1.45 var(--ui) !important; color: var(--ink) !important; background: var(--paper) !important; border: 1px dashed var(--rule) !important; border-radius: 8px !important; padding: 8px 10px !important; }
 .m-kw .kwl textarea:focus { border-style: solid !important; border-color: var(--accent) !important; outline: none; }
 .m-kw .fm-foot .danger { color: #a3342c; border-color: #e6bdb8; }
+.v3tools .v3kw { margin-left: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--link); border-radius: 999px; padding: 4px 11px; font: 600 12.5px var(--ui); cursor: pointer; white-space: nowrap; }

@@ -186,6 +186,8 @@ async function kwPrint(kind, id) {
 }
 document.addEventListener('click', async (e) => {
   const t = e.target;
+  const sk = t.closest('#pane-refs [data-v3kw]');
+  if (sk) return openMarkWord(Number(sk.dataset.v3kw));
   const open = t.closest('#kwBar [data-kwopen], #modal [data-kwopen]');
   if (open) return openMarks(open.closest('#modal') ? kwDraft.b || state.cur.book : state.cur.book);
   const lr = t.closest('#kwBar [data-kwlearn]');
