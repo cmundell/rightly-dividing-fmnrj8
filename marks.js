@@ -158,13 +158,12 @@ async function openLearn(b, id) {
   const hits = await kwHits(b, m);
   const re = kwRe(m.forms);
   const mark = (t) => esc(t).replace(re, (w) => `<span class="kwm kw-${KW_COLORS[m.c]}" data-sym="${m.s}">${w}</span>`);
-  openModal(`<button class="linkish kwback" data-kwopen="1">‹ Marks in ${esc(kwName(b))}</button>
-    <div class="kicker">What I learn about</div><h2 class="m-title"><span class="kwm kw-${KW_COLORS[m.c]}" data-sym="${m.s}">${esc(m.label)}</span> in ${esc(kwName(b))}</h2>
+  openModal(`<div class="kicker">What I learn about</div><h2 class="m-title"><span class="kwm kw-${KW_COLORS[m.c]}" data-sym="${m.s}">${esc(m.label)}</span> in ${esc(kwName(b))}</h2>
     <p class="hint">${hits.length} verse${hits.length === 1 ? '' : 's'}, in order. What you write is saved as your note on that verse, and stays if you remove the mark.</p>
     <div class="kwlearn">${hits.map((h) => `<div class="kwl"><button class="kwref" data-kwgo="${h.id}">${b === 19 ? 'Ps' : esc(state.books[b - 1].abbr)} ${h.ch}:${h.vs}</button>
       <div class="kwt">${mark(h.text)}</div>
       <textarea data-kwnote="${h.id}" rows="1" placeholder="What I learn…">${esc(state.notes[h.id] || '')}</textarea></div>`).join('')}</div>
-    <div class="fm-foot"><button data-kwprint="learn" data-kwid="${m.id}">Print</button></div>`, 'm-kw m-kwlearn');
+    <div class="fm-foot"><button data-kwopen="1">Marks in ${esc(kwName(b))}</button><button data-kwprint="learn" data-kwid="${m.id}">Print</button></div>`, 'm-kw m-kwlearn');
 }
 
 // ---------------------------------------------------------------- printing
