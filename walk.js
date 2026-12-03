@@ -902,7 +902,7 @@ wireV39();
 // 1.7.30: the first time it is watched it also saves itself on the device, in its own store (sts-media), which app
 // updates leave alone; after that it plays offline. TOUR_KEY changes only when the video itself is made again.
 // Music: "Jesus Paid It All", Overbrook, Pixabay licence.
-const TOUR_KEY = 'full-tour-2';
+const TOUR_KEY = 'full-tour-3';
 const tourSaved = async () => {
   try { return 'caches' in window && !!(await (await caches.open('sts-media')).match(TOUR_KEY)); } catch { return false; }
 };
@@ -941,3 +941,22 @@ new MutationObserver(() => {
   if (!v) return;
   if ($('#modal').hidden || !$('#modal').classList.contains('m-tour')) v.pause();
 }).observe($('#modal'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+
+// 1.7.31: the video takes the place of the step-by-step tutorial. On the very first open (after Welcome, which
+// home.js still shows first) the full tour opens; when it is closed, the How to… page opens once, for reference.
+window.startTour = function () {
+  closeModal();
+  state.settings.tourDone = true;
+  const first = !state.settings.howToSeen;
+  state.settings.howToSeen = true;
+  saveUser(['settings']);
+  openFullTour().then(() => {
+    if (!first) return;
+    const ob = new MutationObserver(() => {
+      if (!$('#modal').hidden && $('#modal').classList.contains('m-tour')) return;
+      ob.disconnect();
+      if ($('#modal').hidden) setTimeout(() => typeof openHowTo === 'function' && openHowTo(), 500);
+    });
+    ob.observe($('#modal'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+  });
+};

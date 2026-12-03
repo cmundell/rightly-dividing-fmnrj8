@@ -616,7 +616,7 @@ if (isPhone()) {
     setTimeout(() => { nav.cur = navSnapshot(); navPaint(); }, 400);
   };
 }
-MENU[1][1].splice(2, 0, ['Tutorial', () => startTour()]);
+MENU[1][1].splice(2, 0, ['Full tour (video)', () => openFullTour()]); // 1.7.31: the video in place of the step-by-step tutorial
 // on a phone the reader's toolbar buttons live in the Menu
 window.addEventListener('resize', () => {
   if (!isPhone()) {
