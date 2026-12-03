@@ -518,7 +518,6 @@ const MENU = [
     ...(ABOUT_ON ? [['About this book', () => openBookIntro(state.cur.book)]] : []),
     ['Study methods', () => openStudyChooser()],
     ['Key words (mark a book)', () => openMarks()],
-    ['At a Glance (book chart)', () => openGlance()],
     ['Journal', () => showMarksView('journal')],
     ['Timeline', () => openTimeline()],
   ]],

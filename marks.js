@@ -1,10 +1,10 @@
 'use strict';
-/* 1.7.22: key-word marking, "What I learn about" lists, and the At a Glance book chart.
+/* 1.7.22: key-word marking, "What I learn about" lists.
    The way of Torrey (How to Study the Bible, 1896) and the inductive method: mark a book's key words the same way all
-   through it, gather what you learn about each, and give each chapter a title. Everything here is your own work laid
+   through it, and gather what you learn about each. Everything here is your own work laid
    over the KJV text; the words of the text are never changed.
    state.kwmarks = { [book]: [{ id, label, forms: ['rejoice', …], c: 0–5, s: '▲', notes: { [verseId]: text } }] }
-   state.glance  = { [book]: { theme, ch: { [n]: { t: title, k: key verse } } } } */
+*/
 
 (() => {
 const KW_COLORS = ['gold', 'green', 'blue', 'pink', 'violet', 'orange'];
@@ -146,7 +146,7 @@ async function openMarks(b = state.cur.book) {
     ${rows.length ? `<div class="kwrows">${rows.map(({ m, n }) => `<div class="kwrow"><span class="kwm kw-${KW_COLORS[m.c]}" data-sym="${m.s}">${esc(m.label)}</span><span class="kwn">${n} place${n === 1 ? '' : 's'}</span>
       <button data-kwlearn="${m.id}">What I learn</button><button data-kwedit="${m.id}">Edit</button></div>`).join('')}</div>`
       : `<p class="hint">Mark a key word and it shows in the same colour and symbol all through ${esc(kwName(b))}. Tap a verse, then Highlight › Mark a word, or start here.</p>`}
-    <div class="kwbtns"><button data-kwnew="1">+ Mark a word</button><button data-kwglance="1">At a Glance: ${esc(kwName(b))}</button></div>
+    <div class="kwbtns"><button data-kwnew="1">+ Mark a word</button></div>
     ${rows.length ? `<label class="kwtoggle"><input type="checkbox" data-kwshow="1" ${kwShow() ? 'checked' : ''} /> Show marks while reading</label>` : ''}`, 'm-kw');
 }
 
@@ -160,49 +160,23 @@ async function openLearn(b, id) {
   const mark = (t) => esc(t).replace(re, (w) => `<span class="kwm kw-${KW_COLORS[m.c]}" data-sym="${m.s}">${w}</span>`);
   openModal(`<button class="linkish kwback" data-kwopen="1">‹ Marks in ${esc(kwName(b))}</button>
     <div class="kicker">What I learn about</div><h2 class="m-title"><span class="kwm kw-${KW_COLORS[m.c]}" data-sym="${m.s}">${esc(m.label)}</span> in ${esc(kwName(b))}</h2>
-    <p class="hint">${hits.length} verse${hits.length === 1 ? '' : 's'}, in order. Write what each one teaches you.</p>
+    <p class="hint">${hits.length} verse${hits.length === 1 ? '' : 's'}, in order. What you write is saved as your note on that verse, and stays if you remove the mark.</p>
     <div class="kwlearn">${hits.map((h) => `<div class="kwl"><button class="kwref" data-kwgo="${h.id}">${b === 19 ? 'Ps' : esc(state.books[b - 1].abbr)} ${h.ch}:${h.vs}</button>
       <div class="kwt">${mark(h.text)}</div>
-      <textarea data-kwnote="${h.id}" rows="1" placeholder="What I learn…">${esc((m.notes || {})[h.id] || '')}</textarea></div>`).join('')}</div>
+      <textarea data-kwnote="${h.id}" rows="1" placeholder="What I learn…">${esc(state.notes[h.id] || '')}</textarea></div>`).join('')}</div>
     <div class="fm-foot"><button data-kwprint="learn" data-kwid="${m.id}">Print</button></div>`, 'm-kw m-kwlearn');
-}
-
-// ---------------------------------------------------------------- At a Glance
-async function openGlance(b = state.cur.book) {
-  const g = (state.glance && state.glance[b]) || { theme: '', ch: {} };
-  const n = state.books[b - 1].chapters;
-  const marks = kwList(b);
-  const counts = [];
-  for (const m of marks) counts.push({ m, n: kwCount(await kwHits(b, m)) });
-  openModal(`<div class="kicker">At a Glance</div><h2 class="m-title">${esc(kwName(b))}</h2>
-    <label class="gl-theme">Theme of the book<textarea data-glance="theme" rows="2" placeholder="In your own words, or the book's">${esc(g.theme || '')}</textarea></label>
-    <div class="gl-table"><div class="gl-h"><span>Ch</span><span>Your title</span><span>Key verse</span></div>
-    ${Array.from({ length: n }, (_, i) => i + 1).map((c) => { const r = g.ch[c] || {}; return `<div class="gl-r"><button class="gl-c" data-glgo="${c}" title="Open chapter ${c}">${c}</button>
-      <input data-glance="t" data-c="${c}" value="${esc(r.t || '')}" placeholder="Title" maxlength="60" /><input data-glance="k" data-c="${c}" value="${esc(r.k || '')}" placeholder="${c}:" maxlength="12" /></div>`; }).join('')}</div>
-    ${counts.length ? `<div class="section-title">Your marked words</div><div class="gl-marks">${counts.map(({ m, n: k }) => `<button class="kwchip kw-${KW_COLORS[m.c]}" data-kwlearn="${m.id}"><span class="kws">${m.s}</span>${esc(m.label)} <em>${k}</em></button>`).join('')}</div>` : ''}
-    <div class="fm-foot"><button data-kwmarks="${b}">Marks</button><button data-kwprint="glance">Print</button></div>`, 'm-kw m-glance');
-  $('#modal').dataset.glBook = b;
 }
 
 // ---------------------------------------------------------------- printing
 async function kwPrint(kind, id) {
-  const b = kind === 'glance' ? Number($('#modal').dataset.glBook) : kwDraft.b || state.cur.book;
   if (kind === 'learn') {
     const bb = kwDraft.b || state.cur.book;
     const m = kwList(bb).find((x) => x.id === id);
     if (!m) return;
     const hits = await kwHits(bb, m);
     return tsk.printSheet(sheetPage(`What I learn about ${m.label}`, `<div class="k">What I learn about</div><h1>${esc(m.label)} in ${esc(kwName(bb))}</h1>
-      ${hits.map((h) => `<h2>${esc(state.books[bb - 1].abbr)} ${h.ch}:${h.vs}</h2><blockquote>${esc(h.text)}</blockquote><p>${esc((m.notes || {})[h.id] || '')}&nbsp;</p>`).join('')}`));
+      ${hits.map((h) => `<h2>${esc(state.books[bb - 1].abbr)} ${h.ch}:${h.vs}</h2><blockquote>${esc(h.text)}</blockquote><p>${esc(state.notes[h.id] || '')}&nbsp;</p>`).join('')}`));
   }
-  const g = (state.glance && state.glance[b]) || { theme: '', ch: {} };
-  const rows = Array.from({ length: state.books[b - 1].chapters }, (_, i) => i + 1)
-    .map((c) => `<tr><td>${c}</td><td>${esc((g.ch[c] || {}).t || '')}</td><td>${esc((g.ch[c] || {}).k || '')}</td></tr>`).join('');
-  return tsk.printSheet(sheetPage(`${kwName(b)} at a Glance`, `<div class="k">At a Glance</div><h1>${esc(kwName(b))}</h1>
-    <h2>Theme</h2><p>${esc(g.theme || '')}&nbsp;</p>
-    <table style="width:100%;border-collapse:collapse;font:11pt 'Segoe UI',Arial,sans-serif"><tr><th style="text-align:left;border-bottom:1pt solid #b8892b">Ch</th><th style="text-align:left;border-bottom:1pt solid #b8892b">Title</th><th style="text-align:left;border-bottom:1pt solid #b8892b">Key verse</th></tr>
-    ${rows.replace(/<td>/g, '<td style="border-bottom:0.5pt solid #ddd;padding:4pt 6pt 4pt 0">')}</table>
-    ${kwList(b).length ? `<h2>Key words</h2><p>${kwList(b).map((m) => `${m.s} ${esc(m.label)}`).join(' &nbsp; ')}</p>` : ''}`));
 }
 
 // ---------------------------------------------------------------- wiring
@@ -249,7 +223,7 @@ $('#modal').addEventListener('click', async (e) => {
   }
   if (act && act.dataset.kwact === 'remove') {
     const m = kwList(kwDraft.b).find((x) => x.id === kwDraft.id);
-    if (!m || !confirm(`Remove the mark “${m.label}” from ${kwName(kwDraft.b)}?${Object.values(m.notes || {}).some(Boolean) ? ' Your “What I learn” notes for it will go too.' : ''}`)) return;
+    if (!m || !confirm(`Remove the mark “${m.label}” from ${kwName(kwDraft.b)}? Your notes on the verses stay.`)) return;
     state.kwmarks[kwDraft.b] = kwList(kwDraft.b).filter((x) => x !== m);
     kwSave();
     if (state.cur.book === kwDraft.b) paintChapterMarks();
@@ -260,15 +234,10 @@ $('#modal').addEventListener('click', async (e) => {
   if (ed) return openMarkForms(b, '', ed.dataset.kwedit);
   const lr = t.closest('[data-kwlearn]');
   if (lr) { kwDraft.b = b; return openLearn(b, lr.dataset.kwlearn); }
-  if (t.closest('[data-kwglance]')) return openGlance(b);
-  const mk = t.closest('[data-kwmarks]');
-  if (mk) { kwDraft.b = Number(mk.dataset.kwmarks); return openMarks(kwDraft.b); }
   const pr = t.closest('[data-kwprint]');
   if (pr) return kwPrint(pr.dataset.kwprint, pr.dataset.kwid);
   const go = t.closest('[data-kwgo]');
   if (go) { closeModal(); return window.go({ id: Number(go.dataset.kwgo) }); }
-  const gg = t.closest('[data-glgo]');
-  if (gg) { const bb = Number($('#modal').dataset.glBook); closeModal(); return window.go({ book: bb, ch: Number(gg.dataset.glgo) }); }
 });
 $('#modal').addEventListener('change', (e) => {
   if (!$('#modal').classList.contains('m-kw')) return;
@@ -280,21 +249,16 @@ $('#modal').addEventListener('input', (e) => {
   if (!$('#modal').classList.contains('m-kw')) return;
   const t = e.target;
   if (t.matches('[data-kwnote]')) {
-    const pid = $('#modal [data-kwprint="learn"]');
-    const m = pid && kwList(kwDraft.b || state.cur.book).find((x) => x.id === pid.dataset.kwid);
-    if (!m) return;
-    m.notes = m.notes || {};
-    if (t.value.trim()) m.notes[t.dataset.kwnote] = t.value; else delete m.notes[t.dataset.kwnote];
+    // your note on the verse itself: it stays when the mark is removed, and shows in Notes like any other
+    const id = Number(t.dataset.kwnote);
+    if (t.value.trim()) state.notes[id] = t.value; else delete state.notes[id];
     t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`;
-  } else if (t.matches('[data-glance]')) {
-    const b = Number($('#modal').dataset.glBook);
-    state.glance = state.glance || {};
-    const g = (state.glance[b] = state.glance[b] || { theme: '', ch: {} });
-    if (t.dataset.glance === 'theme') g.theme = t.value;
-    else { const c = t.dataset.c; g.ch[c] = g.ch[c] || {}; g.ch[c][t.dataset.glance] = t.value; }
+    clearTimeout(kwTimer);
+    kwTimer = setTimeout(() => { saveUser(['notes']); if (typeof refreshMarkIcons === 'function') refreshMarkIcons(id); if (typeof renderMarks === 'function') renderMarks(); }, 500);
+    return;
   } else return;
   clearTimeout(kwTimer);
-  kwTimer = setTimeout(() => saveUser(['kwmarks', 'glance']), 500);
+  kwTimer = setTimeout(() => saveUser(['kwmarks']), 500);
 });
 $('#modal').addEventListener('submit', async (e) => {
   if (!$('#modal').classList.contains('m-kw')) return;
@@ -320,5 +284,4 @@ function paintChapterMarks() {
 }
 window.openMarkWord = openMarkWord;
 window.openMarks = openMarks;
-window.openGlance = openGlance;
 })();
