@@ -1515,26 +1515,26 @@ function renderSearch() {
     renderClosest(s.q, $('.closest-box', box)).then((found) => renderSimilar(s.q, $('.similar-box', box), found)).then(() => {
       if (state.search.q !== s.q) return;
       if (s.q.trim().split(/\s+/).length > 1) { // a question: ask the web with all of it, not one word of it
-        $$('.sim-online:not(.ask-web)', box).forEach((a) => { const n = a.nextElementSibling; if (n && n.classList.contains('sim-note')) n.remove(); a.remove(); });
-        box.insertAdjacentHTML('beforeend', askWebHtml(s.q));
-      } else if (!$('.sim-online', box)) box.insertAdjacentHTML('beforeend', askWebHtml(s.q));
+        $$('.sim-online', box).forEach((a) => { const n = a.nextElementSibling; if (n && n.classList.contains('sim-note')) n.remove(); a.remove(); });
+        box.insertAdjacentHTML('afterbegin', `<div class="srch-top solo">${askWebBtn(s.q)}</div>`);
+      } else if (!$('.sim-online', box)) box.insertAdjacentHTML('afterbegin', `<div class="srch-top solo">${askWebBtn(s.q)}</div>`);
     });
     return;
   }
   const one = /^[A-Za-z']{2,}$/.test(s.q.trim()) ? s.q.trim().toLowerCase() : '';
   box.innerHTML =
-    (one ? `<button class="behind-link" data-behind="${esc(one)}">Hebrew and Greek words behind “${esc(one)}” &#8250;</button>` : '') +
+    `<div class="srch-top${one ? '' : ' solo'}">${one ? `<button class="srch-b1" data-behind="${esc(one)}">Hebrew and Greek behind “${esc(one)}” &#8250;</button>` : ''}${askWebBtn(s.q)}</div>` +
     s.results
       .map((r) => {
         let t = hiliteTerms(r.text, s.q.replace(/\b[HGhg]\d{1,4}[a-z]?\b/g, ' '));
         if (r.glosses) t = hiliteGloss(r.text, r.glosses, '').replace(/<b>/g, '<b class="sg">');
         return `<div class="hit" data-id="${r.id}"><div class="lab">${esc(r.label)}${r.glosses ? `<span class="gls">${esc(r.glosses)}</span>` : ''}</div><div class="t">${t}</div></div>`;
       })
-      .join('') + (s.total > s.results.length ? '<button class="more">Load more results</button>' : '') + askWebHtml(s.q);
+      .join('') + (s.total > s.results.length ? '<button class="more">Load more results</button>' : '');
 }
 // 1.7.26: ask the web anything typed in the search box (opens the browser; needs the internet)
 const askWebUrl = (q) => `https://www.google.com/search?q=${encodeURIComponent(`${q} — KJV scripture with the verses quoted`)}`;
-const askWebHtml = (q) => `<a class="sim-online ask-web" href="${askWebUrl(q)}" target="_blank" rel="noopener">Ask the web: “${esc(q)}” &#8250;</a><div class="sim-note">Opens your web browser (needs the internet).</div>`;
+const askWebBtn = (q) => `<a class="srch-b2 ask-web" href="${askWebUrl(q)}" target="_blank" rel="noopener" title="Opens your web browser (needs the internet)">Ask the web &#8599;</a>`;
 
 
 /* 1.7: nothing found. 1.7.11: when the word is not in the KJV at all, say so, and give only what the sources
@@ -1564,7 +1564,7 @@ async function renderSimilar(q, box, closestShown = false) {
     }
   }
   if (r.like.length) parts.push(`<div class="sim-sec">${r.exact ? 'Words like it' : 'Words spelled like it'}</div><div class="sim-words">${r.like.map((w) => `<button class="sim-word" data-sim-q="${esc(w.word)}">${esc(w.word)} <span>${w.n}</span></button>`).join('')}</div>`);
-  if (!r.exact) parts.push(`<a class="sim-online" href="${onlineSearchUrl(r.word)}" target="_blank" rel="noopener">Search the web for KJV verses about “${esc(r.word)}” ›</a><div class="sim-note">Opens your web browser (needs the internet). Bring what you find back here to study it in the KJV.</div>`);
+  if (!r.exact) parts.push(`<a class="sim-online" href="${onlineSearchUrl(r.word)}" target="_blank" rel="noopener">Search the web for KJV verses about “${esc(r.word)}” &#8599;</a><div class="sim-note">Opens your web browser (needs the internet). Bring what you find back here to study it in the KJV.</div>`);
   box.innerHTML = `<div class="similar">${parts.join('')}</div>`;
   if (!r.exact) $('#searchStatus').textContent = `“${r.word}” is not in the King James Bible`;
 }

@@ -1560,3 +1560,10 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .bh-back { margin-bottom: 4px; }
 .m-behind .hit { cursor: pointer; }
 .wc-behind { margin-top: 6px; }
+/* 1.7.27: search buttons at the top of the results; the app's own first, the web beside it */
+.srch-top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin: 0 0 12px; }
+.srch-top.solo { grid-template-columns: 1fr; }
+.srch-top.solo .srch-b2 { justify-self: start; padding-left: 16px; padding-right: 16px; }
+.srch-b1 { border: 1.5px solid var(--gold); background: var(--paper); color: var(--link); border-radius: 10px; padding: 10px 10px; font: 600 14px var(--ui); cursor: pointer; text-align: left; }
+.srch-b2 { display: flex; align-items: center; justify-content: center; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); border-radius: 10px; padding: 10px 8px; font: 600 14px var(--ui); text-decoration: none; }
+.similar .sim-online { display: block; text-align: center; border: 1.5px solid var(--gold); background: var(--paper); color: var(--link); border-radius: 10px; padding: 11px 12px; font: 600 14.5px var(--ui); text-decoration: none; margin-top: 14px; }

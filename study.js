@@ -1364,7 +1364,8 @@ window.runSearch = async function (q, append = false) {
           <div class="ws-words">In the ${pl(v33.stats.items[0].verses, 'verse', 'verses')} with all the words: ${st.items.map((it) => `<b>${esc(it.term)}</b> ${pl(it.times, 'time', 'times')}`).join(' · ')}</div>`;
       } else if (st.items.length === 1) body = full(st.items[0]);
       else body = st.items.map((it) => full(it, `“${esc(it.term)}”`)).join('');
-      $('#searchResults').insertAdjacentHTML('afterbegin', `<div class="wstats"><div class="bc-head"><span>How often${where}</span></div>${body}</div>`);
+      const top = $('#searchResults .srch-top');
+      (top ? (h) => top.insertAdjacentHTML('afterend', h) : (h) => $('#searchResults').insertAdjacentHTML('afterbegin', h))(`<div class="wstats"><div class="bc-head"><span>How often${where}</span></div>${body}</div>`);
     }
   };
 }
