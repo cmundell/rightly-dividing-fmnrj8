@@ -26,6 +26,26 @@ async function kwVerses(b) {
   kwBook[b] = out;
   return out;
 }
+// how a word is most often written in the book's KJV text: "God", "LORD", but "rejoice"
+async function kwCase(b, w) {
+  const n = new Map();
+  const re = new RegExp(`\\b${w.replace(/[^a-z']/gi, '')}\\b`, 'gi');
+  for (const v of await kwVerses(b)) for (const x of v.text.match(re) || []) n.set(x, (n.get(x) || 0) + 1);
+  let best = w, k = 0;
+  for (const [x, c] of n) if (c > k || (c === k && x === x.toLowerCase())) { best = x; k = c; }
+  return best;
+}
+// marks named before 1.7.25 were all in lower case ("god"): give them the book's own capitals
+async function kwFixLabels(b) {
+  let changed = false;
+  for (const m of kwList(b)) {
+    if (m.label !== m.label.toLowerCase() || !/^[a-z']+$/.test(m.label)) continue;
+    const c = await kwCase(b, m.label);
+    if (c !== m.label) { m.label = c; changed = true; }
+  }
+  if (changed) kwSave();
+  return changed;
+}
 // every place a mark's words stand in its book
 async function kwHits(b, m) {
   const re = kwRe(m.forms);
@@ -111,12 +131,13 @@ async function openMarkForms(b, word, editId) {
   const ex = editId ? kwList(b).find((m) => m.id === editId) : null;
   Object.assign(kwDraft, ex
     ? { b, id: ex.id, label: ex.label, forms: [...ex.forms], c: ex.c, s: ex.s }
-    : { b, id: null, label: word.toLowerCase(), forms: null, c: kwList(b).length % KW_COLORS.length, s: KW_SYMS[kwList(b).length % KW_SYMS.length] });
+    : { b, id: null, label: await kwCase(b, word), forms: null, c: kwList(b).length % KW_COLORS.length, s: KW_SYMS[kwList(b).length % KW_SYMS.length] });
   const seeds = ex ? ex.forms : [word];
   const found = new Map();
   for (const w of seeds) for (const x of await kwForms(b, w)) found.set(x.f, x.k);
   for (const f of ex ? ex.forms : []) if (!found.has(f)) found.set(f, 0);
-  kwDraft.found = [...found].map(([f, k]) => ({ f, k }));
+  kwDraft.found = [];
+  for (const [f, k] of found) kwDraft.found.push({ f, k, show: await kwCase(b, f) });
   if (!kwDraft.forms) kwDraft.forms = kwDraft.found.map((x) => x.f);
   paintMarkForms();
 }
@@ -126,7 +147,7 @@ function paintMarkForms() {
   openModal(`<div class="kicker">Mark a word · ${esc(kwName(d.b))}</div><h2 class="m-title">${d.id ? 'Edit mark' : `Mark “${esc(d.label)}”`}</h2>
     <label class="kwlab">Name <input id="kwLabel" value="${esc(d.label)}" maxlength="40" /></label>
     <p class="hint">${d.found.length ? `Forms found in the KJV text of ${esc(kwName(d.b))}. Untick any you don't want.` : `Not found in ${esc(kwName(d.b))}.`}</p>
-    <div class="kwforms">${d.found.map((x) => `<label class="kwform"><input type="checkbox" data-kwform="${esc(x.f)}" ${d.forms.includes(x.f) ? 'checked' : ''} /><span>${esc(x.f)}</span><em>${x.k}</em></label>`).join('')}</div>
+    <div class="kwforms">${d.found.map((x) => `<label class="kwform"><input type="checkbox" data-kwform="${esc(x.f)}" ${d.forms.includes(x.f) ? 'checked' : ''} /><span>${esc(x.show || x.f)}</span><em>${x.k}</em></label>`).join('')}</div>
     <form class="kwtype" data-kwadd="1"><input id="kwAddIn" placeholder="Add another word, such as joy" autocomplete="off" /><button>Add</button></form>
     <div class="section-title">Colour</div>
     <div class="kwcolors">${KW_COLORS.map((c, i) => `<button class="kwsw kw-${c}${d.c === i ? ' on' : ''}" data-kwc="${i}" aria-label="${c}"></button>`).join('')}</div>
@@ -139,6 +160,7 @@ function paintMarkForms() {
 // ---------------------------------------------------------------- the marks of a book
 async function openMarks(b = state.cur.book) {
   kwDraft.b = b;
+  await kwFixLabels(b);
   const marks = kwList(b);
   const rows = [];
   for (const m of marks) rows.push({ m, n: kwCount(await kwHits(b, m)) });
@@ -154,6 +176,7 @@ async function openMarks(b = state.cur.book) {
 // ---------------------------------------------------------------- What I learn about ___
 async function openLearn(b, id) {
   kwDraft.b = b;
+  await kwFixLabels(b);
   const m = kwList(b).find((x) => x.id === id);
   if (!m) return openMarks(b);
   const hits = await kwHits(b, m);
@@ -182,7 +205,12 @@ async function kwPrint(kind, id) {
 // ---------------------------------------------------------------- wiring
 {
   const prevAfter = window.v3AfterChapter;
-  window.v3AfterChapter = () => { if (prevAfter) prevAfter(); paintKeywords(); };
+  window.v3AfterChapter = () => {
+    if (prevAfter) prevAfter();
+    paintKeywords();
+    const b = state.cur && state.cur.book;
+    if (b && kwList(b).length) kwFixLabels(b).then((ch) => { if (ch && state.cur.book === b) paintKeywords(); });
+  };
 }
 document.addEventListener('click', async (e) => {
   const t = e.target;
@@ -282,7 +310,7 @@ $('#modal').addEventListener('submit', async (e) => {
     kwDraft.label = $('#kwLabel').value.trim() || kwDraft.label;
     const more = await kwForms(kwDraft.b, w);
     if (!more.length) { toast(`“${w}” is not in ${kwName(kwDraft.b)}`); return; }
-    for (const x of more) if (!kwDraft.found.some((y) => y.f === x.f)) { kwDraft.found.push(x); kwDraft.forms.push(x.f); }
+    for (const x of more) if (!kwDraft.found.some((y) => y.f === x.f)) { kwDraft.found.push({ ...x, show: await kwCase(kwDraft.b, x.f) }); kwDraft.forms.push(x.f); }
     paintMarkForms();
   }
 });
