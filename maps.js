@@ -338,7 +338,7 @@ function decorateWordsPane() {
       <div class="il-g">${esc(w.gloss)}</div>${w.strongs ? `<div class="il-s">${esc(w.strongs)}</div>` : ''}
       ${w.grammar ? `<div class="il-p" title="${esc(shortGrammar(w.grammar))}">${esc(grammarLine(w.grammar))}</div>` : ''}</div>`)
     .join('');
-  const grid = `<div class="ilgrid${rtl ? ' rtl' : ''}">${cards}</div>${rtl ? '<div class="hint">Hebrew reads right to left.</div>' : ''}`;
+  const grid = `<div class="ilgrid${rtl ? ' rtl' : ''}">${cards}</div>${rtl ? `<div class="hint">${((ls) => `${ls.join(' and ')} read${ls.length === 1 ? 's' : ''}`)([...new Set(ws.words.map(wordLang))])} right to left.</div>` : ''}`;
   if (rows.length) {
     rows[0].insertAdjacentHTML('beforebegin', grid);
     rows.forEach((r) => r.remove());

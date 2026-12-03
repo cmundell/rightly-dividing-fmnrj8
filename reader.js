@@ -872,6 +872,16 @@ async function openStrong(id, { push = true } = {}) {
   $('#pane-words').scrollTop = 0;
 }
 
+// 1.7.22: Aramaic by the source's own tags. STEP Bible's grammar codes for Aramaic words begin with A (Daniel 2:4–7:28,
+// Ezra 4:8–6:18 and 7:12–26, Jeremiah 10:11); Strong's marks its Aramaic entries "(Aramaic)". Strong's files them with
+// the Hebrew numbers, so the H of the number alone does not tell.
+const wordLang = (w) => (w.lang === 'G' ? 'Greek' : /^A/.test(w.morph || '') ? 'Aramaic' : 'Hebrew');
+const entryLang = (e) => (e.id[0] === 'G' ? 'Greek' : /^\(Aramaic\)/.test(e.derivation || '') ? 'Aramaic' : 'Hebrew');
+function langCount(words) {
+  const n = {};
+  for (const w of words) n[wordLang(w)] = (n[wordLang(w)] || 0) + 1;
+  return Object.entries(n).map(([l, k]) => `${k} ${l}`).join(' and ');
+}
 function linkStrongs(text) {
   return esc(text).replace(/\b([HG]\d{1,4})\b/g, '<span class="sn" data-sn="$1">$1</span>');
 }
@@ -879,7 +889,7 @@ function linkStrongs(text) {
 function renderStrongEntry() {
   const e = ws.strong;
   const c = ws.conc;
-  const lang = e.id[0] === 'H' ? 'Hebrew' : 'Greek';
+  const lang = entryLang(e);
   const html = [`<button class="backlink" data-act="wsBack">&#8592; Back to ${ws.verseId && state.xref ? esc(state.xref.verse.label) : 'verse'}</button>`];
   html.push(`<div class="entry">
     <div class="top"><span class="lemma ${e.id[0]}">${esc(e.lemma)}</span><span class="xl">${esc(e.xlit)}</span>
@@ -1378,8 +1388,9 @@ function renderWordsPane() {
     pane.innerHTML = '<div class="empty">Select a verse to study its Hebrew or Greek words.</div>';
     return;
   }
-  const lang = ws.words[0] ? (ws.words[0].lang === 'H' ? 'Hebrew' : 'Greek') : '';
-  const html = [`<div class="xhead"><h2>${esc(x.verse.label)}</h2><div class="sub">${ws.words.length} ${lang} words · click an English word or a row</div></div>`];
+  const langs = [...new Set(ws.words.map(wordLang))];
+  const lang = langs.join(' / ');
+  const html = [`<div class="xhead"><h2>${esc(x.verse.label)}</h2><div class="sub">${langCount(ws.words)} word${ws.words.length === 1 ? '' : 's'} · click an English word or a row</div></div>`];
   html.push(`<div class="ws-verse" id="wsVerse">${wrapWords(x.verse.text)}</div>`);
   if (!ws.words.length) {
     html.push('<div class="empty">No original-language tagging for this verse (it is absent from the Hebrew manuscript used).</div>');
@@ -1507,7 +1518,7 @@ function viaHtml(via) {
   if (!via || !via.length) return '';
   return via.map((x) => {
     const kjv = x.kjv.length > 90 ? `${x.kjv.slice(0, 88).replace(/[\s,(]+[^\s,]*$/, '')}…` : x.kjv;
-    return `<div class="cl-via">“${esc(x.word)}”: here the ${x.strongs[0] === 'H' ? 'Hebrew' : 'Greek'} <i>${esc(x.xlit || x.lemma)}</i> (${esc(x.strongs)}), which the KJV gives as ${esc(kjv)}</div>`;
+    return `<div class="cl-via">“${esc(x.word)}”: here the ${x.strongs[0] === 'G' ? 'Greek' : /^\(Aramaic\)/.test(x.derivation || '') ? 'Aramaic' : 'Hebrew'} <i>${esc(x.xlit || x.lemma)}</i> (${esc(x.strongs)}), which the KJV gives as ${esc(kjv)}</div>`;
   }).join('');
 }
 
