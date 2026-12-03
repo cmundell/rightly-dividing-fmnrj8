@@ -154,7 +154,7 @@ function sheetPage(title, inner) {
 async function openGospel() {
   const g = await loadGospel();
   // Word for word from the tract "A Heavenly Home" (see tools/build_gospel.py): nothing here is reworded.
-  openModal(`<h2 class="m-title gs-title">${esc(g.title)}</h2>
+  openModal(`<div class="gs-top"><h2 class="m-title gs-title">${esc(g.title)}</h2><button class="gs-share" data-gs="share" title="Send a link to this page; anyone can open it, no app needed">Share</button></div>
     ${g.meaning ? `<p class="gs-meaning">${esc(g.meaning)}</p>` : ''}
     <h3 class="gs-name">${esc(g.name)}</h3>
     <p class="gs-intro">${esc(g.intro)}</p>
@@ -167,6 +167,15 @@ async function openGospel() {
       <span class="gs-film-t"><b>Watch ${esc(g.film.title)}</b><small>${esc(g.film.by)} · YouTube · needs internet</small></span>
       <span class="gs-film-go" aria-hidden="true">&#8250;</span></a>
     <div class="fm-foot"><button data-gs="print">Print</button><button data-gs="pdf">Save as PDF</button><button data-gs="html" title="A web page anyone can open — to email or put on a USB stick">Save to share</button></div>`, 'm-gospel');
+}
+
+// 1.7.20: share The Gospel as a link to its page on the website (gospel.html, made by tools/make_gospel_page.py)
+const GOSPEL_URL = 'https://cmundell.github.io/rightly-dividing-fmnrj8/gospel.html';
+async function shareGospel() {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'The Gospel', url: GOSPEL_URL }); return; } catch (err) { if (err && err.name === 'AbortError') return; } // else copy the link
+  }
+  try { await navigator.clipboard.writeText(GOSPEL_URL); toast('Link copied — paste it into a message or email'); } catch { prompt('Copy this link:', GOSPEL_URL); }
 }
 
 async function gospelPage() {
@@ -375,6 +384,7 @@ function wireV38() {
     }
     // gospel
     const gs = t.closest('[data-gs]');
+    if (gs && gs.dataset.gs === 'share') { shareGospel(); return; }
     if (gs) {
       const html = await gospelPage();
       if (gs.dataset.gs === 'print') return tsk.printSheet(html);

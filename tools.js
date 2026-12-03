@@ -177,6 +177,13 @@ async function openSideBySide(gids, focusId) {
 }
 
 // ===================================================================== 1.7.5 Old Testament in the New
+// 1.7.20: "Quoted in the New Testament" under a verse on the Study tab opens that pair side by side
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('#pane-refs [data-flpair]');
+  if (!b) return;
+  await fulfilledData();
+  openFulfilledPair(Number(b.dataset.flpair));
+});
 // Every Old Testament passage the New Testament quotes, exactly as the UBS Parallel Passage Database pairs them.
 // Nothing is added, removed or labelled by the app: the reader opens a pair and reads what Scripture says.
 const ful = { list: null };

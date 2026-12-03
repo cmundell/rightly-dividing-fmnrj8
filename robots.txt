@@ -1,2 +1,17 @@
 User-agent: *
 Disallow: /
+
+# The Gospel page may be shared: let link previews read it (it stays out of search results)
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot-LinkExpanding
+User-agent: Discordbot
+User-agent: WhatsApp
+User-agent: TelegramBot
+Allow: /rightly-dividing-fmnrj8/gospel.html
+Allow: /rightly-dividing-fmnrj8/data/gospel-share.jpg
+Allow: /gospel.html
+Allow: /data/gospel-share.jpg
+Disallow: /

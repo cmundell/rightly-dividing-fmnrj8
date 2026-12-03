@@ -328,9 +328,20 @@ async function showRefs(id) {
   const pane = $('#pane-refs');
   const v = x.verse;
   const html = [];
+  // 1.7.20: the study tools, where you study
+  html.push(`<div class="stools"><button data-act="toolCompare">Compare</button><button data-act="toolOtnt">OT in the New</button><button data-act="toolMethods">Study methods</button></div>`);
   html.push(`<div class="xhead"><h2>${esc(v.label)}</h2>`);
   html.push(`<div class="sub">${x.groups.length} keyword${x.groups.length === 1 ? '' : 's'} · ${x.total} reference${x.total === 1 ? '' : 's'}</div>`);
   html.push(`<div class="vtext">${highlightAnchors(v.text, x.groups)}</div>`);
+  // where the New Testament quotes this verse (UBS Parallel Passages, as in Old Testament in the New)
+  if (typeof fulfilledData === 'function') {
+    try {
+      const pairs = await fulfilledData();
+      const hits = [];
+      pairs.forEach((p, i) => { if (p.ot.some((o) => id >= o.s && id <= o.e) && !hits.some((h) => h.label === p.nt.label)) hits.push({ i, label: p.nt.label }); });
+      if (hits.length) html.push(`<div class="vquoted">Quoted in the New Testament: ${hits.map((h) => `<button data-flpair="${h.i}">${esc(h.label)} &#8250;</button>`).join(' ')}</div>`);
+    } catch { /* the list is extra */ }
+  }
   // what you can do with the verse: the everyday ones first, the rest under More
   html.push(`<div class="actions">
       <button data-act="copy">Copy verse</button>
@@ -567,6 +578,9 @@ function wire() {
       toast('Verse copied');
     }
     if (act.dataset.act === 'compare') return openCompare(id);
+    if (act.dataset.act === 'toolCompare') return openCompare(id);
+    if (act.dataset.act === 'toolOtnt') return openFulfilled();
+    if (act.dataset.act === 'toolMethods') return openStudyChooser();
     if (act.dataset.act === 'copyRefs') {
       const lines = [state.xref.verse.label];
       state.xref.groups.forEach((g, i) => lines.push(`${i + 1}. ${g.anchor}: ${g.refs.map((r) => r.label).join('; ')}`));
