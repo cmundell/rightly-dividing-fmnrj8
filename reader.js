@@ -900,14 +900,73 @@ function renderStrongEntry() {
       <dt>KJV renders</dt><dd>${esc(e.kjv_def) || '—'}</dd>
       <dt>Occurs</dt><dd>${e.uses.toLocaleString()} time${e.uses === 1 ? '' : 's'} in ${e.verses.toLocaleString()} verse${e.verses === 1 ? '' : 's'}</dd>
       ${e.glosses.length ? `<dt>Glossed as</dt><dd><div class="gloss-chips">${e.glosses.map((g) => `<span>${esc(g.g)}<b>${g.n}</b></span>`).join('')}</div></dd>` : ''}
-    </dl></div>`);
+    </dl><div id="wsLex" data-sn="${esc(e.id)}"></div></div>`);
   html.push(`<div class="conc-head"><h3>Every verse with ${esc(e.id)}</h3><span class="hint">${c.total.toLocaleString()} verses${c.total > c.results.length ? ` · showing ${c.results.length}` : ''}</span></div>`);
   html.push(`<div class="results">${c.results
     .map((r) => `<div class="hit" data-id="${r.id}"><div class="lab">${esc(r.label)}<span class="gls">${esc(r.glosses || '')}</span></div><div class="t">${hiliteGloss(r.text, r.glosses, e.kjv_def)}</div></div>`)
     .join('')}</div>`);
   if (c.total > c.results.length) html.push('<button class="more" data-act="concMore">Load more verses</button>');
   $('#pane-words').innerHTML = html.join('');
+  fillLexicon(e.id);
 }
+
+// 1.7.26: the fuller definition, word for word from STEP Bible's brief lexicons (CC BY 4.0): Abbott-Smith for Greek,
+// abridged Brown-Driver-Briggs for Hebrew. Only its New Testament references are links (see tools/make_step_lexicons.py).
+async function fillLexicon(id) {
+  const ent = await tsk.lexicon(id).catch(() => null);
+  const box = $('#wsLex');
+  if (!ent || !box || box.dataset.sn !== id) return;
+  const greek = id[0] === 'G';
+  const long = ent.reduce((a, s) => a + s.t.length, 0) > 700;
+  box.innerHTML = `<div class="lx${long ? ' clip' : ''}"><div class="lx-h">Fuller definition</div>
+    <div class="lx-src">${greek ? 'Abbott-Smith' : 'Brown-Driver-Briggs, abridged'} · from STEP Bible</div>
+    <div class="lx-body">${ent.map((s) => `${ent.length > 1 ? `<div class="lx-g">${esc(s.g)}</div>` : ''}<div class="lx-t">${s.t}</div>`).join('')}</div>
+    ${long ? '<button class="lx-more" data-act="lxMore">Show all &#9662;</button>' : ''}</div>`;
+}
+// 1.7.26: an English word of the KJV and the Hebrew/Greek words behind it (Strong's, and the word data already here)
+async function openBehind(word) {
+  const r = await tsk.behind(word);
+  const sec = (lang, items) => (items.length ? `<div class="section-title">${lang}</div>${items.map((x) => `<button class="bh-row" data-bhs="${esc(x.id)}">
+      <span class="bh-w"><span class="og ${x.id[0]}">${esc(x.lemma)}</span> <i>${esc(x.xlit)}</i> <span class="bh-sn">${esc(x.id)}</span><span class="bh-d">${esc(x.def || '')}</span></span>
+      <span class="bh-n">${x.n} verse${x.n === 1 ? '' : 's'} &#8250;</span></button>`).join('')}` : '');
+  openModal(`<div class="kicker">The words behind the English</div><h2 class="m-title">“${esc(r.word)}” in the KJV</h2>
+    <p class="hint">${r.verses.toLocaleString()} verse${r.verses === 1 ? '' : 's'}. The Hebrew and Greek words in those verses that Strong's lists the KJV as rendering “${esc(r.word)}”. Nearly always the very word; a few verses hold two of them.</p>
+    ${r.items.length ? sec('Greek · New Testament', r.items.filter((x) => x.id[0] === 'G')) + sec('Hebrew and Aramaic · Old Testament', r.items.filter((x) => x.id[0] === 'H'))
+      : '<div class="empty">Strong\'s does not list this English word for any Hebrew or Greek word.</div>'}`, 'm-behind');
+  $('#modal').dataset.bhWord = r.word;
+}
+async function openBehindVerses(word, sid) {
+  const [list, e] = await Promise.all([tsk.behindVerses(word, sid), tsk.strong(sid)]);
+  const re = new RegExp(`\\b(${word})\\b`, 'gi');
+  openModal(`<div class="kicker">${esc(sid)} · ${esc(e && e.xlit ? e.xlit : '')}</div><h2 class="m-title">“${esc(word)}” for <span class="og ${sid[0]}">${esc(e ? e.lemma : sid)}</span></h2>
+    <p class="hint">${list.length} verse${list.length === 1 ? '' : 's'}.</p>
+    <div class="results">${list.map((v) => `<div class="hit" data-bhgo="${v.id}"><div class="lab">${esc(v.label)}</div><div class="t">${esc(v.text).replace(re, '<b>$1</b>')}</div></div>`).join('')}</div>
+    <div class="fm-foot"><button data-bhback="1">All words behind “${esc(word)}”</button><button data-sn-open="${esc(sid)}">Open ${esc(sid)} word study</button></div>`, 'm-behind');
+  $('#modal').dataset.bhWord = word;
+}
+document.addEventListener('click', async (ev) => {
+  const t = ev.target;
+  const bw = t.closest('[data-behind]');
+  if (bw) { ev.preventDefault(); const card = $('#wordcard'); if (card) card.hidden = true; return openBehind(bw.dataset.behind); }
+  if (!$('#modal').classList.contains('m-behind')) return;
+  const row = t.closest('[data-bhs]');
+  if (row) return openBehindVerses($('#modal').dataset.bhWord, row.dataset.bhs);
+  if (t.closest('[data-bhback]')) return openBehind($('#modal').dataset.bhWord);
+  const g = t.closest('[data-bhgo]');
+  if (g) { closeModal(); return go({ id: Number(g.dataset.bhgo) }); }
+  const so = t.closest('[data-sn-open]');
+  if (so) { closeModal(); if (typeof isPhone === 'function' && isPhone()) setView('study'); return openStrong(so.dataset.snOpen); }
+});
+document.addEventListener('click', async (ev) => {
+  const more = ev.target.closest('#wsLex [data-act="lxMore"]');
+  if (more) { more.closest('.lx').classList.remove('clip'); more.remove(); return; }
+  const a = ev.target.closest('#wsLex a[data-r]');
+  if (!a) return;
+  ev.preventDefault();
+  const [b, c, v] = a.dataset.r.split('.').map(Number);
+  const id = await tsk.verseId(b, c, v).catch(() => null);
+  if (id) go({ id });
+});
 
 // Highlight the English words in a verse that render the studied Strong's word
 function hiliteGloss(text, glosses, kjvDef) {
@@ -1424,7 +1483,8 @@ async function showWordCard(word, rect, verseId, tokenIndex, tokenCount) {
       ${match.grammar ? `<span class="d gr2" title="${esc(shortGrammar(match.grammar))}">${esc(grammarLine(match.grammar))}</span>` : ''}</div>` : ''}
     <div class="wc-label">Webster's 1828</div>
     ${d.headword ? `${d.headword !== word.toLowerCase() ? `<div class="hint">Entry: ${esc(d.headword.toUpperCase())}</div>` : ''}<div class="dict">${sanitize(d.html)}</div>` : `<div class="hint">No 1828 entry for “${esc(word)}”.</div>`}
-    ${match && match.strongs ? `<button class="more" data-sn="${esc(match.strongs)}">Open ${esc(match.strongs)} word study</button>` : ''}`;
+    ${match && match.strongs ? `<button class="more" data-sn="${esc(match.strongs)}">Open ${esc(match.strongs)} word study</button>` : ''}
+    <button class="more wc-behind" data-behind="${esc(word.toLowerCase())}">Every Hebrew and Greek word behind “${esc(word.toLowerCase())}” &#8250;</button>`;
   card.hidden = false;
   const w = card.offsetWidth, h = card.offsetHeight;
   const left = Math.min(Math.max(12, rect.left), window.innerWidth - w - 12);
@@ -1452,24 +1512,35 @@ function renderSearch() {
   }
   if (!s.results.length && !s.error) {
     box.innerHTML = '<div class="empty">No verses found.</div><div class="closest-box"></div><div class="similar-box"></div>';
-    renderClosest(s.q, $('.closest-box', box)).then((found) => renderSimilar(s.q, $('.similar-box', box), found));
+    renderClosest(s.q, $('.closest-box', box)).then((found) => renderSimilar(s.q, $('.similar-box', box), found)).then(() => {
+      if (state.search.q !== s.q) return;
+      if (s.q.trim().split(/\s+/).length > 1) { // a question: ask the web with all of it, not one word of it
+        $$('.sim-online:not(.ask-web)', box).forEach((a) => { const n = a.nextElementSibling; if (n && n.classList.contains('sim-note')) n.remove(); a.remove(); });
+        box.insertAdjacentHTML('beforeend', askWebHtml(s.q));
+      } else if (!$('.sim-online', box)) box.insertAdjacentHTML('beforeend', askWebHtml(s.q));
+    });
     return;
   }
+  const one = /^[A-Za-z']{2,}$/.test(s.q.trim()) ? s.q.trim().toLowerCase() : '';
   box.innerHTML =
+    (one ? `<button class="behind-link" data-behind="${esc(one)}">Hebrew and Greek words behind “${esc(one)}” &#8250;</button>` : '') +
     s.results
       .map((r) => {
         let t = hiliteTerms(r.text, s.q.replace(/\b[HGhg]\d{1,4}[a-z]?\b/g, ' '));
         if (r.glosses) t = hiliteGloss(r.text, r.glosses, '').replace(/<b>/g, '<b class="sg">');
         return `<div class="hit" data-id="${r.id}"><div class="lab">${esc(r.label)}${r.glosses ? `<span class="gls">${esc(r.glosses)}</span>` : ''}</div><div class="t">${t}</div></div>`;
       })
-      .join('') + (s.total > s.results.length ? '<button class="more">Load more results</button>' : '');
+      .join('') + (s.total > s.results.length ? '<button class="more">Load more results</button>' : '') + askWebHtml(s.q);
 }
+// 1.7.26: ask the web anything typed in the search box (opens the browser; needs the internet)
+const askWebUrl = (q) => `https://www.google.com/search?q=${encodeURIComponent(`${q} — KJV scripture with the verses quoted`)}`;
+const askWebHtml = (q) => `<a class="sim-online ask-web" href="${askWebUrl(q)}" target="_blank" rel="noopener">Ask the web: “${esc(q)}” &#8250;</a><div class="sim-note">Opens your web browser (needs the internet).</div>`;
 
 
 /* 1.7: nothing found. 1.7.11: when the word is not in the KJV at all, say so, and give only what the sources
    say: the KJV words Webster's 1828 defines with it ("careful: Full of care; anxious; solicitous"), words spelled
    like it (for a typing slip), and a search online for when the internet is there. */
-const onlineSearchUrl = (w) => `https://www.google.com/search?q=${encodeURIComponent(`Bible verses about ${w} KJV`)}`;
+const onlineSearchUrl = (w) => `https://www.google.com/search?q=${encodeURIComponent(`KJV Bible verses about ${w}, with the full verse text`)}`;
 async function renderSimilar(q, box, closestShown = false) {
   // the first word the KJV does not have ("be anxious for nothing" -> anxious), or else the first word
   const words = q.replace(/\b[HGhg]\d{1,4}[a-z]?\b/g, ' ').replace(/[-"*]/g, ' ').trim().split(/\s+/).filter((w) => /[a-z]{3}/i.test(w));
@@ -1493,7 +1564,7 @@ async function renderSimilar(q, box, closestShown = false) {
     }
   }
   if (r.like.length) parts.push(`<div class="sim-sec">${r.exact ? 'Words like it' : 'Words spelled like it'}</div><div class="sim-words">${r.like.map((w) => `<button class="sim-word" data-sim-q="${esc(w.word)}">${esc(w.word)} <span>${w.n}</span></button>`).join('')}</div>`);
-  if (!r.exact) parts.push(`<a class="sim-online" href="${onlineSearchUrl(r.word)}" target="_blank" rel="noopener">Search online: Bible verses about “${esc(r.word)}” ›</a><div class="sim-note">Opens your web browser (needs the internet). Bring what you find back here to study it in the KJV.</div>`);
+  if (!r.exact) parts.push(`<a class="sim-online" href="${onlineSearchUrl(r.word)}" target="_blank" rel="noopener">Search the web for KJV verses about “${esc(r.word)}” ›</a><div class="sim-note">Opens your web browser (needs the internet). Bring what you find back here to study it in the KJV.</div>`);
   box.innerHTML = `<div class="similar">${parts.join('')}</div>`;
   if (!r.exact) $('#searchStatus').textContent = `“${r.word}” is not in the King James Bible`;
 }

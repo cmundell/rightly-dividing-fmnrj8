@@ -563,6 +563,7 @@ function openAbout() {
       <li>Bible text: King James Version (public domain). Italics and paragraph marks: farskipper/kjv; words of Christ: open-bibles KJV (public domain).</li>
       <li>Cross-references: Treasury of Scripture Knowledge (public domain), as curated by CrossReferences.org, CC BY 4.0.</li>
       <li>Hebrew and Greek words and grammar: STEPBible.org (Tyndale House, Cambridge), CC BY 4.0.</li>
+      <li>Fuller definitions: STEP Bible's brief lexicons — Abbott-Smith (Greek) and Brown-Driver-Briggs, abridged (Hebrew) — STEPBible.org, CC BY 4.0. Formatted for the app; person and place descriptions from its names data are left out.</li>
       <li>Strong's dictionaries: James Strong (1894, public domain); JSON edition by Open Scriptures, CC BY-SA.</li>
       <li>Webster's American Dictionary of the English Language (1828, public domain); transcription by akaitsurugi, CC BY-SA 4.0.</li>
       <li>About this book: J. B. Tidwell, <i>The Bible Book by Book</i> (Baylor University Press, 1916, public domain), from Project Gutenberg; who wrote a book, where it does not say: the Talmud, Baba Bathra 14b–15a, and Irenaeus, <i>Against Heresies</i> (about A.D. 180; <i>Ante-Nicene Fathers</i>, 1885); where he is silent, C. I. Scofield, Scofield Reference Bible notes (1917, public domain), CrossWire SWORD module Scofield.</li>

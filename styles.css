@@ -1539,3 +1539,24 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .m-kw .kwl textarea:focus { border-style: solid !important; border-color: var(--accent) !important; outline: none; }
 .m-kw .fm-foot .danger { color: #a3342c; border-color: #e6bdb8; }
 .v3tools .v3kw { margin-left: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--link); border-radius: 999px; padding: 4px 11px; font: 600 12.5px var(--ui); cursor: pointer; white-space: nowrap; }
+
+/* 1.7.26: fuller definition (STEP Bible) */
+.lx { margin: 12px 0 4px; border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--paper); padding: 10px 12px; position: relative; }
+.lx-h { font: 600 14px var(--ui); color: var(--accent); }
+.lx-src { font: 12px var(--ui); color: var(--ink-soft); margin: 1px 0 6px; }
+.lx-g { font: 600 13px var(--ui); color: var(--ink-soft); margin: 8px 0 2px; }
+.lx-t { font: 15px/1.55 var(--scripture); color: var(--ink); }
+.lx-t a { color: var(--link); font: 600 13.5px var(--ui); cursor: pointer; text-decoration: none; }
+.lx.clip .lx-body { max-height: 220px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.lx-more { margin-top: 6px; border: 0; background: none; color: var(--link); font: 600 13.5px var(--ui); cursor: pointer; padding: 0; }
+/* 1.7.26: the words behind the English; Ask the web */
+.behind-link { display: block; width: 100%; text-align: left; margin: 0 0 10px; border: 1px solid var(--gold); background: var(--paper); color: var(--link); border-radius: 10px; padding: 9px 12px; font: 600 14px var(--ui); cursor: pointer; }
+.bh-row { display: flex; width: 100%; gap: 10px; align-items: center; justify-content: space-between; text-align: left; border: 1px solid var(--rule); background: var(--paper); border-radius: 10px; padding: 9px 12px; margin: 6px 0; cursor: pointer; color: var(--ink); font: 14px var(--ui); }
+.bh-w { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.bh-w .og { font-size: 20px; }
+.bh-sn { font: 600 12px var(--ui); color: var(--link); }
+.bh-d { flex-basis: 100%; font-size: 13px; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bh-n { flex: none; font: 600 13px var(--ui); color: var(--link); }
+.bh-back { margin-bottom: 4px; }
+.m-behind .hit { cursor: pointer; }
+.wc-behind { margin-top: 6px; }

@@ -5,7 +5,7 @@
 /* global initSqlJs, TskDb, JSZip, wRun, wPara, HL_FILL */
 
 (() => {
-  const VERSION = '1.7.25';
+  const VERSION = '1.7.26';
   // the Windows app (windows/ folder) adds rdDesktop: your notes are also copied to a real file in a folder you choose
   const desk = window.rdDesktop || null;
   let deskTimer = null;
@@ -237,6 +237,8 @@
     xrefs: D((db, id) => db.xrefs(id)),
     passage: D((db, s, e) => db.passage(s, e)),
     search: D((db, q, _tr, scope, limit, offset) => db.search(q, 'kjv', scope, limit, offset)),
+    behind: D((db, w) => db.behind(w)),
+    behindVerses: D((db, w, sid) => db.behindVerses(w, sid)),
     versesByIds: D((db, ids) => db.versesByIds(ids)),
     label: D((db, s, e) => db.label(s, e)),
     words: D((db, id) => db.words(id)),
@@ -269,6 +271,8 @@
     journeys: () => loadJson('journeys.json', { journeys: [] }).then((j) => j.journeys || []),
     landmarks: () => loadJson('landmarks.json', []),
     gospel: () => loadJson('gospel.json', { steps: [], next: [] }),
+    // 1.7.26: STEP Bible's brief lexicons (Abbott-Smith; abridged BDB), CC BY 4.0, by Strong's number
+    lexicon: async (id) => ((await loadJson(id[0] === 'G' ? 'lex-greek.json' : 'lex-hebrew.json', {})) || {})[id] || null,
     // the book introductions (3.14)
     phrases: () => loadJson('phrases.json', []),
     tidwell: async (id) => (await loadJson('tidwell.json', {}))[id] || null,
