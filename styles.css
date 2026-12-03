@@ -1567,3 +1567,7 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .srch-b1 { border: 1.5px solid var(--gold); background: var(--paper); color: var(--link); border-radius: 10px; padding: 10px 10px; font: 600 14px var(--ui); cursor: pointer; text-align: left; }
 .srch-b2 { display: flex; align-items: center; justify-content: center; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); border-radius: 10px; padding: 10px 8px; font: 600 14px var(--ui); text-decoration: none; }
 .similar .sim-online { display: block; text-align: center; border: 1.5px solid var(--gold); background: var(--paper); color: var(--link); border-radius: 10px; padding: 11px 12px; font: 600 14.5px var(--ui); text-decoration: none; margin-top: 14px; }
+/* 1.7.28: the full tour video */
+.td-tiles .td-tour { grid-column: 1 / -1; text-align: center; }
+.td-tour b { color: var(--accent); }
+.tour-video { display: block; width: 100%; max-height: 70vh; border-radius: 12px; background: #000; margin: 6px 0 8px; }

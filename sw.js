@@ -1,6 +1,6 @@
 'use strict';
 // Keeps Rightly Dividing working offline. The cache name changes with every release.
-const CACHE = 'sts-1.7.27-9ab0ac7301';
+const CACHE = 'sts-1.7.28-4c33163de7';
 const SHELL = ["./", "CHANGELOG.html", "data/basemap.json", "data/brand-bg.jpg", "data/gospel.json", "data/lex-greek.json", "data/lex-hebrew.json", "data/journeys.json", "data/landmarks.json", "data/phrases.json", "data/relief.jpg", "data/tidwell.json", "data/votd.json", "features.js", "home.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "lib/cjs-shim.js", "lib/db.js", "lib/docx.js", "lib/jszip.min.js", "lib/sql-wasm-browser.js", "lib/sql-wasm-browser.wasm", "listen.js", "marks.js", "manifest.webmanifest", "maps.js", "reader.js", "refparse.js", "robots.txt", "study.js", "styles.css", "tools.js", "tsk-web.js", "walk.js", "web.css", "web.js"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -13,6 +13,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   // only this app's own files; the chapter audio lives on sister sites and keeps its own cache
   if (!u.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  if (u.pathname.includes('/media/')) return; // the full tour video streams from the site and is not kept offline
   // the page itself and its manifest come fresh from the site when online (so the Home Screen name and icon are
   // always the current ones), and from the phone when offline
   // (1.7.7: only the app's own page is kept as the start page; opening another file, such as What's New, keeps it

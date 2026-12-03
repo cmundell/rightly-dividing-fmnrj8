@@ -123,6 +123,7 @@ async function openToday() {
       <button data-td="plan"><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b>${allPlans.length ? allPlans.map((s) => `<span>${allPlans.length > 1 ? `<i>${esc(s.def.name)}</i> · ` : ''}${planLine(s)}</span>`).join('') : '<span>Choose a plan to read through the Bible</span>'}</button>
       <button data-td="daily"><b>Devotional</b><span>Spurgeon's Morning and Evening for today</span></button>
       <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read, print or share</span></button>
+      <button data-td="tour" class="td-tour"><b>&#9654; Watch the full tour</b><span>New here, or not sure what the app can do? About 5 minutes · needs the internet</span></button>
     </div>
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
       <div class="td-mem-v"><b>${esc(first.label)}</b> ${esc(first.text.length > 160 ? `${first.text.slice(0, 160).replace(/\s+\S*$/, '')}…` : first.text)}</div>
@@ -356,6 +357,7 @@ function wireV38() {
       if (k === 'plan') return openPlan();
       if (k === 'daily') return openDaily(0, null);
       if (k === 'gospel') return openGospel();
+      if (k === 'tour') return openFullTour();
     }
     if (t.closest('[data-td3="practise"]')) return startPractice(false);
     const vg = t.closest('[data-td5]');
@@ -894,3 +896,19 @@ function wireV39() {
 }
 
 wireV39();
+
+// 1.7.28: the full tour, a captioned video of everything the app does (media/full-tour.mp4, on the website; not kept
+// offline, so it does not add to the app's download). Music: "Jesus Paid It All", Overbrook, Pixabay licence.
+function openFullTour() {
+  openModal(`<div class="kicker">Rightly Dividing</div><h2 class="m-title">The full tour</h2>
+    <video class="tour-video" src="media/full-tour.mp4" poster="media/full-tour.jpg" controls playsinline preload="metadata"></video>
+    <p class="hint">About 5 minutes. Needs the internet. Music: “Jesus Paid It All” (Overbrook, Pixabay).</p>`, 'm-tour');
+  const v = $('#modal .tour-video');
+  if (v) v.addEventListener('error', () => { v.replaceWith(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'The tour needs the internet. Try again when you are online.' })); }, { once: true });
+}
+// the video stops when its window closes or another opens in its place
+new MutationObserver(() => {
+  const v = document.querySelector('.tour-video');
+  if (!v) return;
+  if ($('#modal').hidden || !$('#modal').classList.contains('m-tour')) v.pause();
+}).observe($('#modal'), { attributes: true, attributeFilter: ['hidden', 'class'] });
