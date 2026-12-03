@@ -122,7 +122,7 @@ async function openToday() {
       <button data-td="memory"><b>Memory verses</b><span>${due ? `${due} to practise today` : `${Object.keys(state.memory || {}).length || 'No'} verse${Object.keys(state.memory || {}).length === 1 ? '' : 's'} hidden in your heart`}</span></button>
       <button data-td="plan"><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b>${allPlans.length ? allPlans.map((s) => `<span>${allPlans.length > 1 ? `<i>${esc(s.def.name)}</i> · ` : ''}${planLine(s)}</span>`).join('') : '<span>Choose a plan to read through the Bible</span>'}</button>
       <button data-td="daily"><b>Devotional</b><span>Spurgeon's Morning and Evening for today</span></button>
-      <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read, print or share</span></button>
+      <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read or share</span></button>
       <button data-td="tour" class="td-tour"><b>&#9654; Watch the full tour</b><span>New here, or not sure what the app can do? About 5 minutes · needs the internet</span></button>
     </div>
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
