@@ -21,6 +21,8 @@ const v32 = { marksView: 'all', lessonId: null, tour: null, plansCache: null };
     state.lessons = Array.isArray(u.lessons) ? u.lessons : [];
     state.plan = u.plan || null;
     state.plans = Array.isArray(u.plans) ? u.plans.filter((p) => p && p.id && (!state.plan || p.id !== state.plan.id)) : []; // the other plans you keep
+    state.kwmarks = u.kwmarks && typeof u.kwmarks === 'object' ? u.kwmarks : {}; // key words you mark through a book (1.7.22)
+    state.glance = u.glance && typeof u.glance === 'object' ? u.glance : {}; // your At a Glance book charts
   };
   const prevOnVerse = window.v3OnVerse;
   window.v3OnVerse = (id, x) => {

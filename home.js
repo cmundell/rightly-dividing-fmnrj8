@@ -399,6 +399,7 @@ async function paintNotesSection() {
     const many = hlTargets(id).length;
     vm.innerHTML = `<div class="vm-head">${many > 1 ? `${many} verses chosen` : esc(state.xref.verse.label)}</div>
       <div class="vm-hl" role="group" aria-label="Highlight">${HL_COLORS.map((c) => `<button class="dot hl-${c}${hl === c ? ' on' : ''}" data-vm="hl" data-c="${c}" title="Highlight: ${esc(hlName(c))}" aria-label="Highlight: ${esc(hlName(c))}"></button>`).join('')}<button class="dot none${hl ? '' : ' on'}" data-vm="hl" data-c="" title="No highlight" aria-label="No highlight">&times;</button></div>
+      <button role="menuitem" data-vm="kwmark">Mark a word through the book…</button>
       <button role="menuitem" data-vm="note">Write a note</button>
       <button role="menuitem" data-vm="copy">Copy verse</button>
       <button role="menuitem" data-vm="memory">${memItemFor(id) !== null ? 'Remove from memory verses' : many > 1 ? `Memorize these ${many} verses` : 'Memorize'}</button>
@@ -427,6 +428,7 @@ async function paintNotesSection() {
       toast('Verse copied');
     } else if (k === 'memory') toggleMemory(v.id);
     else if (k === 'compare') openCompare(v.id);
+    else if (k === 'kwmark') openMarkWord(v.id);
     else if (k === 'blb') window.open(blbUrl(v.label), '_blank');
     else if (k === 'note') {
       switchTab('refs');

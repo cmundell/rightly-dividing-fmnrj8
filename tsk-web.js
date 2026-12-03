@@ -31,7 +31,7 @@
     clearTimeout(deskTimer);
     deskTimer = setTimeout(() => deskBackup(false).catch(() => {}), 3000);
   };
-  const USER_KEYS = ['bookmarks', 'notes', 'settings', 'last', 'highlights', 'hlGroups', 'tags', 'trail', 'lessons', 'plan', 'plans', 'memory', 'pins', 'readlog', 'journal', 'prayers', 'walk'];
+  const USER_KEYS = ['bookmarks', 'notes', 'settings', 'last', 'highlights', 'hlGroups', 'tags', 'trail', 'lessons', 'plan', 'plans', 'kwmarks', 'glance', 'memory', 'pins', 'readlog', 'journal', 'prayers', 'walk'];
 
   // ---------------------------------------------------------------- loading screen
   const splash = document.createElement('div');

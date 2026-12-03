@@ -18,7 +18,7 @@ document.body.insertAdjacentHTML('beforeend', `<nav id="mNav" class="m-nav" aria
   <div id="mStudyPill" class="m-vbar" hidden role="toolbar" aria-label="This verse">
     <div class="vb-head"><span class="vb-ref"></span><span class="vb-hint">Click more verses to add them · Esc to finish</span><button class="vb-x" data-va="close" aria-label="Close">&times;</button></div>
     <div class="vb-share" hidden><button data-va="shareText">Share the words</button><button data-va="shareImage">Share as a picture</button><button data-va="copy">Copy</button></div>
-    <div class="vb-hl" hidden>${HL_COLORS.map((c) => `<button class="dot hl-${c}" data-va="hl" data-c="${c}" aria-label="${c}"><span class="dot-n"></span></button>`).join('')}<button class="dot none" data-va="hl" data-c="" aria-label="No highlight">&times;</button></div>
+    <div class="vb-hl" hidden>${HL_COLORS.map((c) => `<button class="dot hl-${c}" data-va="hl" data-c="${c}" aria-label="${c}"><span class="dot-n"></span></button>`).join('')}<button class="dot none" data-va="hl" data-c="" aria-label="No highlight">&times;</button><button class="vb-kw" data-va="kwmark">Mark a word…</button></div>
     <div class="vb-row">
       <button data-va="highlight"><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l5 5-9 9H6v-5z"/><path d="M4 21h16"/></svg>Highlight</button>
       <button data-va="note"><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8 13h8M8 17h6"/></svg>Note</button>
@@ -409,6 +409,7 @@ vbar.addEventListener('click', async (e) => {
       if (multi.ids.size) clearMulti();
       return hideVerseBar();
     case 'highlight': $('.vb-hl', vbar).hidden = !$('.vb-hl', vbar).hidden; return;
+    case 'kwmark': hideVerseBar(); return openMarkWord(v.id); // 1.7.22: key words
     case 'hl': {
       const n = highlightSelected(v.id, b.dataset.c);
       paintVerseBar();
@@ -516,6 +517,8 @@ const MENU = [
     ['Old Testament in the New', () => openFulfilled()],
     ...(ABOUT_ON ? [['About this book', () => openBookIntro(state.cur.book)]] : []),
     ['Study methods', () => openStudyChooser()],
+    ['Key words (mark a book)', () => openMarks()],
+    ['At a Glance (book chart)', () => openGlance()],
     ['Journal', () => showMarksView('journal')],
     ['Timeline', () => openTimeline()],
   ]],
