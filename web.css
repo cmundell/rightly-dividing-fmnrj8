@@ -164,6 +164,7 @@
   .modal-back { position: absolute; left: 12px; top: 12px; border: 0; background: none; color: var(--link); font: 600 14px var(--ui); padding: 4px 6px; }
   .modal-back[hidden] { display: none; }
   .modal-card:has(.modal-back:not([hidden])) .kicker { margin-left: 64px; }
+  .modal-card:has(.modal-back:not([hidden])) .gs-top { margin-top: 30px; } /* The Gospel has no kicker line beside Back */
 }
 @media (max-width: 760px) {
   .st-desk { display: none; } /* the phone's own settings handle zoom and contrast */

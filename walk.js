@@ -165,8 +165,7 @@ async function openGospel() {
     <a class="gs-film" href="${esc(g.film.url)}" target="_blank" rel="noopener">
       <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
       <span class="gs-film-t"><b>Watch ${esc(g.film.title)}</b><small>${esc(g.film.by)} · YouTube · needs internet</small></span>
-      <span class="gs-film-go" aria-hidden="true">&#8250;</span></a>
-    <div class="fm-foot"><button data-gs="print">Print</button><button data-gs="pdf">Save as PDF</button><button data-gs="html" title="A web page anyone can open — to email or put on a USB stick">Save to share</button></div>`, 'm-gospel');
+      <span class="gs-film-go" aria-hidden="true">&#8250;</span></a>`, 'm-gospel');
 }
 
 // 1.7.20: share The Gospel as a link to its page on the website (gospel.html, made by tools/make_gospel_page.py)
@@ -176,17 +175,6 @@ async function shareGospel() {
     try { await navigator.share({ title: 'The Gospel', url: GOSPEL_URL }); return; } catch (err) { if (err && err.name === 'AbortError') return; } // else copy the link
   }
   try { await navigator.clipboard.writeText(GOSPEL_URL); toast('Link copied — paste it into a message or email'); } catch { prompt('Copy this link:', GOSPEL_URL); }
-}
-
-async function gospelPage() {
-  const g = await loadGospel();
-  return sheetPage(g.title, `<h1>${esc(g.title)}</h1>
-    ${g.meaning ? `<p style="font-style:italic;color:#8a6414;margin-top:0">${esc(g.meaning)}</p>` : ''}
-    <h2>${esc(g.name)}</h2><p>${esc(g.intro)}</p>
-    ${g.sections.map((s) => `<h2>${esc(s.head)}</h2><blockquote>${esc(s.quote)} <cite>${esc(s.ref)}</cite></blockquote>
-      ${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}`).join('')}
-    ${g.closing ? `<p style="font-weight:600">${esc(g.closing)}</p>` : ''}
-    <p>Watch ${esc(g.film.title)} (${esc(g.film.by)}): <a href="${esc(g.film.url)}">${esc(g.film.url)}</a></p>`);
 }
 
 // ===================================================================== prayer list (Notes › Prayer)
@@ -385,14 +373,6 @@ function wireV38() {
     // gospel
     const gs = t.closest('[data-gs]');
     if (gs && gs.dataset.gs === 'share') { shareGospel(); return; }
-    if (gs) {
-      const html = await gospelPage();
-      if (gs.dataset.gs === 'print') return tsk.printSheet(html);
-      if (gs.dataset.gs === 'pdf') return tsk.exportSheet(html, 'How can I be saved');
-      const saved = await tsk.saveHtml(html, 'How can I be saved');
-      if (saved) toast('Saved. Anyone can open it in a web browser.');
-      return;
-    }
     // memory practice extras
     const mx = t.closest('[data-memx]');
     if (mx && v33.practice) {
