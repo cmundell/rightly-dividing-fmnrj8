@@ -147,7 +147,8 @@ async function openMarks(b = state.cur.book) {
       <button data-kwlearn="${m.id}">What I learn</button><button data-kwedit="${m.id}">Edit</button></div>`).join('')}</div>`
       : `<p class="hint">Mark a key word and it shows in the same colour and symbol all through ${esc(kwName(b))}. Tap a verse, then Highlight › Mark a word, or start here.</p>`}
     <div class="kwbtns"><button data-kwnew="1">+ Mark a word</button></div>
-    ${rows.length ? `<label class="kwtoggle"><input type="checkbox" data-kwshow="1" ${kwShow() ? 'checked' : ''} /> Show marks while reading</label>` : ''}`, 'm-kw');
+    ${rows.length ? `<label class="kwtoggle"><input type="checkbox" data-kwshow="1" ${kwShow() ? 'checked' : ''} /> Show marks while reading</label>
+      <div class="fm-foot"><button class="danger" data-kwact="removeAll">Remove all marks in ${esc(kwName(b))}</button></div>` : ''}`, 'm-kw');
 }
 
 // ---------------------------------------------------------------- What I learn about ___
@@ -227,6 +228,15 @@ $('#modal').addEventListener('click', async (e) => {
     kwSave();
     if (state.cur.book === kwDraft.b) paintChapterMarks();
     return openMarks(kwDraft.b);
+  }
+  if (act && act.dataset.kwact === 'removeAll') {
+    const n = kwList(b).length;
+    if (!n || !confirm(`Remove all ${n} mark${n === 1 ? '' : 's'} in ${kwName(b)}? Your notes on the verses stay.`)) return;
+    state.kwmarks[b] = [];
+    kwSave();
+    if (state.cur.book === b) paintChapterMarks();
+    toast(`Marks removed from ${kwName(b)}`);
+    return openMarks(b);
   }
   if (t.closest('[data-kwnew]')) { kwDraft.b = state.cur.book; return openMarkWord(state.cur.sel); }
   const ed = t.closest('[data-kwedit]');
