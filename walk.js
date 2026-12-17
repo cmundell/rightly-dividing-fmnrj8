@@ -123,7 +123,7 @@ async function openToday() {
       <button data-td="plan"><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b>${allPlans.length ? allPlans.map((s) => `<span>${allPlans.length > 1 ? `<i>${esc(s.def.name)}</i> · ` : ''}${planLine(s)}</span>`).join('') : '<span>Choose a plan to read through the Bible</span>'}</button>
       <button data-td="daily"><b>Devotional</b><span>Spurgeon's Morning and Evening for today</span></button>
       <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read or share</span></button>
-      <button data-td="tour" class="td-tour"><b>&#9654; Watch the full tour</b><span>New here, or not sure what the app can do? About 5 minutes · needs the internet the first time</span></button>
+      <button data-td="tour" class="td-tour"><b>Take the full tour</b><span>New here, or not sure what the app can do? Tap through it at your own pace · needs the internet the first time</span></button>
     </div>
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
       <div class="td-mem-v"><b>${esc(first.label)}</b> ${esc(first.text.length > 160 ? `${first.text.slice(0, 160).replace(/\s+\S*$/, '')}…` : first.text)}</div>
@@ -898,51 +898,90 @@ function wireV39() {
 
 wireV39();
 
-// 1.7.28: the full tour, a captioned video of everything the app does (media/full-tour.mp4, on the website).
-// 1.7.30: the first time it is watched it also saves itself on the device, in its own store (sts-media), which app
-// updates leave alone; after that it plays offline. TOUR_KEY changes only when the video itself is made again.
-// Music: "Jesus Paid It All", Overbrook, Pixabay licence.
-const TOUR_KEY = 'full-tour-3';
+// 1.7.32: the full tour as slides, tapped through at your own pace (media/tour/01.jpg … 51.jpg, on the website).
+// The first time it is opened it saves the slides on the device, in their own store (sts-media), which app updates
+// leave alone; after that it works offline. TOUR_SET changes only when the slides themselves are made again.
+const TOUR_SET = 'tour-slides-2';
+const TOUR_N = 51;
+const tourUrl = (i) => `media/tour/${String(i).padStart(2, '0')}.jpg`;
+const tourKey = (i) => `${TOUR_SET}/${String(i).padStart(2, '0')}.jpg`;
+let tourI = 1;
+let tourSrc = null; // the slides' addresses: saved copies once saved, else the website
 const tourSaved = async () => {
-  try { return 'caches' in window && !!(await (await caches.open('sts-media')).match(TOUR_KEY)); } catch { return false; }
+  try { return 'caches' in window && !!(await (await caches.open('sts-media')).match(tourKey(TOUR_N))); } catch { return false; }
 };
 async function saveTour() {
   try {
     if (!('caches' in window) || (await tourSaved())) return;
-    const res = await fetch('media/full-tour.mp4', { cache: 'no-store' });
-    if (!res.ok) return;
     const c = await caches.open('sts-media');
-    await c.put(TOUR_KEY, new Response(await res.blob(), { headers: { 'Content-Type': 'video/mp4' } }));
-    for (const k of await c.keys()) if (!k.url.endsWith(`/${TOUR_KEY}`)) await c.delete(k); // an older tour, if any
+    for (let i = 1; i <= TOUR_N; i++) {
+      if (await c.match(tourKey(i))) continue;
+      const res = await fetch(tourUrl(i), { cache: 'no-store' });
+      if (!res.ok) return;
+      await c.put(tourKey(i), new Response(await res.blob(), { headers: { 'Content-Type': 'image/jpeg' } }));
+    }
+    for (const k of await c.keys()) if (!k.url.includes(`/${TOUR_SET}/`)) await c.delete(k); // the old video, or older slides
     paintTourTile();
-  } catch { /* offline: it will save next time */ }
+  } catch { /* offline: it saves next time */ }
 }
 async function paintTourTile() {
   const t = document.querySelector('[data-td="tour"] span');
   if (t) t.textContent = (await tourSaved())
-    ? 'New here, or not sure what the app can do? About 5 minutes · saved on this device'
-    : 'New here, or not sure what the app can do? About 5 minutes · needs the internet the first time';
+    ? 'New here, or not sure what the app can do? Tap through it at your own pace · saved on this device'
+    : 'New here, or not sure what the app can do? Tap through it at your own pace · needs the internet the first time';
+}
+function showTourSlide(i) {
+  tourI = Math.max(1, Math.min(TOUR_N, i));
+  const img = $('#modal .tour-slide');
+  if (!img) return;
+  img.src = tourSrc[tourI - 1];
+  $('#modal .tour-count').textContent = `${tourI} / ${TOUR_N}`;
+  $('#modal [data-tour="prev"]').disabled = tourI === 1;
+  const next = $('#modal [data-tour="next"]');
+  next.textContent = tourI === TOUR_N ? 'Done' : 'Next ›';
+  if (tourI < TOUR_N) new Image().src = tourSrc[tourI]; // the next one, ready
 }
 async function openFullTour() {
-  const hit = 'caches' in window ? await (await caches.open('sts-media')).match(TOUR_KEY).catch(() => null) : null;
-  const src = hit ? URL.createObjectURL(await hit.blob()) : 'media/full-tour.mp4';
+  const saved = await tourSaved();
+  if (saved) {
+    const c = await caches.open('sts-media');
+    tourSrc = [];
+    for (let i = 1; i <= TOUR_N; i++) tourSrc.push(URL.createObjectURL(await (await c.match(tourKey(i))).blob()));
+  } else tourSrc = Array.from({ length: TOUR_N }, (_, k) => tourUrl(k + 1));
   openModal(`<div class="kicker">Rightly Dividing</div><h2 class="m-title">The full tour</h2>
-    <video class="tour-video" src="${src}" ${hit ? 'preload="auto"' : 'poster="media/full-tour.jpg" preload="metadata"'} controls playsinline></video>
-    <p class="hint">About 5 minutes.${hit ? ' Saved on this device.' : ' Saving it on this device as you watch, so next time it works offline.'} Music: “Jesus Paid It All” (Overbrook, Pixabay).</p>`, 'm-tour');
-  const v = $('#modal .tour-video');
-  if (v && !hit) {
-    v.addEventListener('error', () => { v.replaceWith(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'The tour needs the internet the first time. Try again when you are online.' })); }, { once: true });
-    saveTour();
-  }
+    <img class="tour-slide" alt="The full tour" />
+    <div class="tour-nav"><button data-tour="prev">‹ Back</button><span class="tour-count"></span><button class="primary" data-tour="next">Next ›</button></div>
+    <p class="hint">${saved ? 'Saved on this device.' : 'Saving it on this device as you go, so next time it works offline.'} Swipe, or use the arrow keys.</p>`, 'm-tour');
+  const img = $('#modal .tour-slide');
+  img.addEventListener('error', () => {
+    if (!saved && !navigator.onLine) img.replaceWith(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'The tour needs the internet the first time. Try again when you are online.' }));
+  });
+  let x0 = null;
+  img.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  img.addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) showTourSlide(tourI + (dx < 0 ? 1 : -1));
+  });
+  showTourSlide(1);
+  if (!saved) saveTour();
 }
-// the video stops when its window closes or another opens in its place
-new MutationObserver(() => {
-  const v = document.querySelector('.tour-video');
-  if (!v) return;
-  if ($('#modal').hidden || !$('#modal').classList.contains('m-tour')) v.pause();
-}).observe($('#modal'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+$('#modal').addEventListener('click', (e) => {
+  if (!$('#modal').classList.contains('m-tour')) return;
+  const b = e.target.closest('[data-tour]');
+  if (!b) return;
+  if (b.dataset.tour === 'prev') return showTourSlide(tourI - 1);
+  if (tourI === TOUR_N) return closeModal();
+  showTourSlide(tourI + 1);
+});
+document.addEventListener('keydown', (e) => {
+  if ($('#modal').hidden || !$('#modal').classList.contains('m-tour')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); showTourSlide(tourI + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); showTourSlide(tourI - 1); }
+});
 
-// 1.7.31: the video takes the place of the step-by-step tutorial. On the very first open (after Welcome, which
+// 1.7.31: the full tour takes the place of the step-by-step tutorial. On the very first open (after Welcome, which
 // home.js still shows first) the full tour opens; when it is closed, the How to… page opens once, for reference.
 window.startTour = function () {
   closeModal();

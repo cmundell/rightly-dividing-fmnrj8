@@ -762,7 +762,7 @@ const COMMANDS = [
   ['Smaller interface', 'zoom accessibility', () => stepUi(-1)],
   ['Focus mode', 'just the text', () => typeof setFocus === 'function' && setFocus(!document.body.classList.contains('focus'))],
   ['How to…', 'help quick start guide', () => openHowTo()],
-  ['Watch the full tour', 'help tour tutorial video', () => typeof openFullTour === 'function' && openFullTour()],
+  ['Take the full tour', 'help tour tutorial slides', () => typeof openFullTour === 'function' && openFullTour()],
 ];
 
 function openCmdk() {

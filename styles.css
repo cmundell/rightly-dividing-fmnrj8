@@ -1570,4 +1570,9 @@ body.has-player #readerInner { padding-bottom: 96px; }
 /* 1.7.28: the full tour video */
 .td-tiles .td-tour { grid-column: 1 / -1; text-align: center; }
 .td-tour b { color: var(--accent); }
-.tour-video { display: block; width: 100%; max-height: 70vh; border-radius: 12px; background: #000; margin: 6px 0 8px; }
+.tour-slide { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 230px); margin: 6px auto 8px; border-radius: 12px; border: 1px solid var(--rule); touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.tour-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0; }
+.tour-nav button { min-width: 96px; border: 1px solid var(--rule); background: var(--paper); color: var(--link); border-radius: 10px; padding: 9px 14px; font: 600 15px var(--ui); cursor: pointer; }
+.tour-nav button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tour-nav button:disabled { opacity: .4; cursor: default; }
+.tour-count { font: 600 14px var(--ui); color: var(--ink-soft); }
