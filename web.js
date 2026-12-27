@@ -510,15 +510,16 @@ document.addEventListener('click', async (e) => {
 const MENU = [
   // kept short on purpose: everything here is one tap deep, and the rest lives on Today
   ['Study', [
-    ...(FEATURES.today === false ? [['Memory verses', () => showMarksView('memory')]] : []),
-    ['The Gospel', () => openGospel()],
-    ['Compare passages', () => openCompare()],
-    ['Old Testament in the New', () => openFulfilled()],
-    ...(ABOUT_ON ? [['About this book', () => openBookIntro(state.cur.book)]] : []),
-    ['Study methods', () => openStudyChooser()],
-    ['Key words (mark a book)', () => openMarks()],
-    ['Journal', () => showMarksView('journal')],
-    ['Timeline', () => openTimeline()],
+    // 1.7.35: big buttons, like Home. The Gospel and Compare live on Home; here only when Home is switched off.
+    ...(FEATURES.today === false ? [['Memory verses', () => showMarksView('memory'), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>', 'Practise your verses'],
+      ['The Gospel', () => openGospel(), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M6 8.5h12"/></svg>', 'To read or share'],
+      ['Compare passages', () => openCompare(), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 8h3M5.5 11h3M15.5 8h3M15.5 11h3"/></svg>', 'Side by side']] : []),
+    ['Old Testament in the New', () => openFulfilled(), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>', 'Where the New quotes the Old'],
+    ...(ABOUT_ON ? [['About this book', () => openBookIntro(state.cur.book), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg>', 'Author and background']] : []),
+    ['Study methods', () => openStudyChooser(), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>', 'Guided ways to study'],
+    ['Key words', () => openMarks(), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l5 5-9 9H6v-5z"/><path d="M4 21h16"/></svg>', 'Mark a word through a book'],
+    ['Journal', () => showMarksView('journal'), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>', 'What God is teaching you'],
+    ['Timeline', () => openTimeline(), '<svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>', 'Bible events in order'],
   ]],
   ['Settings and help', [
     ['Settings', () => openReadingOptions()],
@@ -530,7 +531,9 @@ const MENU = [
 document.body.insertAdjacentHTML('beforeend', '<input id="restoreFile" type="file" accept=".json,application/json" hidden />');
 function openMenu() {
   openModal(`<div class="kicker">Rightly Dividing</div><h2 class="m-title">${isPhone() ? 'More' : 'Menu'}</h2>
-    ${MENU.map(([h, items], gi) => `<div class="section-title">${esc(h)}</div><div class="wm-list">${items.map(([t], i) => `<button data-wm="${gi}.${i}">${esc(t)}</button>`).join('')}</div>`).join('')}`, 'm-menu');
+    ${MENU.map(([h, items], gi) => `<div class="section-title">${esc(h)}</div>${gi === 0
+      ? `<div class="hm-grid wm-tiles">${items.map(([t, , icon, line], i) => `<button data-wm="${gi}.${i}">${icon || ''}<b>${esc(t)}</b>${line ? `<span>${esc(line)}</span>` : ''}</button>`).join('')}</div>`
+      : `<div class="wm-list">${items.map(([t], i) => `<button data-wm="${gi}.${i}">${esc(t)}</button>`).join('')}</div>`}`).join('')}`, 'm-menu');
 }
 $('#modal').addEventListener('click', (e) => {
   const b = e.target.closest('[data-wm]');
@@ -615,7 +618,7 @@ if (isPhone()) {
     setTimeout(() => { nav.cur = navSnapshot(); navPaint(); }, 400);
   };
 }
-MENU[1][1].splice(2, 0, ['Full tour', () => openFullTour()]); // 1.7.31: the video in place of the step-by-step tutorial
+if (FEATURES.today === false) MENU[1][1].splice(2, 0, ['Full tour', () => openFullTour()]); // 1.7.35: on Home, so here only when Home is off
 // on a phone the reader's toolbar buttons live in the Menu
 window.addEventListener('resize', () => {
   if (!isPhone()) {

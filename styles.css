@@ -1612,3 +1612,8 @@ body.has-player #readerInner { padding-bottom: 96px; }
 /* 1.7.34: with large reading text the heading stays on one line and the date and Listen move under it */
 .chapter-head { flex-wrap: wrap; }
 .chapter-head h1 { white-space: nowrap; margin-right: auto; }
+
+/* 1.7.35: More's study tools as big buttons */
+.wm-tiles { margin-top: 6px; }
+.wm-tiles button { min-height: 96px; }
+@media (min-width: 761px) { .m-menu .wm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

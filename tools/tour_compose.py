@@ -15,7 +15,7 @@ PX, PY, PW, PH = 156, 348, 499, 1080  # where the phone picture goes (390x844 sc
 
 CAPTIONS = {
     44: ('Home', 'Start here each day: continue reading, your reading plan, search, study, your prayer list and memory verses.'),
-    48: ('More', None),  # the sub-line stays as it was
+    48: ('More', 'Old Testament in the New, Study methods, Key words, Journal, Timeline, Settings, How to… and About.'),
 }
 
 def wrap(draw, text, font, width):
