@@ -943,7 +943,7 @@ wireV39();
 // 1.7.32: the full tour as slides, tapped through at your own pace (media/tour/01.jpg … 51.jpg, on the website).
 // The first time it is opened it saves the slides on the device, in their own store (sts-media), which app updates
 // leave alone; after that it works offline. TOUR_SET changes only when the slides themselves are made again.
-const TOUR_SET = 'tour-slides-2';
+const TOUR_SET = 'tour-slides-3';
 const TOUR_N = 51;
 const tourUrl = (i) => `media/tour/${String(i).padStart(2, '0')}.jpg`;
 const tourKey = (i) => `${TOUR_SET}/${String(i).padStart(2, '0')}.jpg`;
