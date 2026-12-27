@@ -877,7 +877,7 @@ function labelControls() {
   const i = TOUR.findIndex((t) => t.title === 'Your trail');
   TOUR.splice(i >= 0 ? i : TOUR.length - 1, 0,
     { el: '[data-tab="people"]', tab: 'people', title: 'People', text: 'Everyone named in the verse, with their family: parents, husband or wife, children, brothers and sisters — each link with the verse that states it. Follow any line back to Adam.' },
-    { el: '#btnTimeline', title: 'Timeline', text: 'Timeline shows Bible history in order, with the chapter you are reading marked. Spurgeon\'s Morning and Evening is on Today and in the Go menu. Press Ctrl+K anywhere to jump to any feature, person, journey or note.' });
+    { el: '#btnTimeline', title: 'Timeline', text: 'Timeline shows Bible history in order, with the chapter you are reading marked. Spurgeon\'s Morning and Evening is on Home and in the Go menu. Press Ctrl+K anywhere to jump to any feature, person, journey or note.' });
 }
 
 // ===================================================================== events

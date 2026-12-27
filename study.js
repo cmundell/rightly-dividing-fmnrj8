@@ -212,19 +212,49 @@ async function lessonHtml(l) {
 // ===================================================================== reading plans
 // 1.7.19: more plans, every day kept in the list (read again, untick), the next reading and where you left off.
 // Plans are plain divisions of the KJV, except the chronological one (below).
+// 1.7.34: a library, in three groups by length. Starter plans are one book, one chapter a day.
+const PLAN_GROUPS = [['short', 'Start here'], ['months', 'A few months'], ['year', 'A year or longer']];
+const book1 = (id, name, b, n) => ({ id, name, days: n, books: [b, b], group: 'short', blurb: `${n} days, one chapter a day.` });
 const PLANS = [
-  { id: 'year', name: 'Whole Bible in a year', days: 365, books: [1, 66], blurb: 'Genesis to Revelation, about 3–4 chapters a day.' },
-  { id: 'otnt', name: 'Old and New Testament together', days: 365, tracks: [[1, 39], [40, 66]], byVerse: [40, 66], blurb: 'Each day one Old Testament and one New Testament reading; both finished in a year.' },
-  { id: 'chron', name: 'Chronological, in a year', days: 365, order: 'chron', blurb: 'The Bible in the order the events happened, about 3 chapters a day.' },
-  { id: 'b90', name: 'Bible in 90 days', days: 90, books: [1, 66], blurb: 'Genesis to Revelation, about 13 chapters a day.' },
-  { id: 'nt365', name: 'New Testament in a year', days: 365, books: [40, 66], byVerse: [40, 66], blurb: 'Matthew to Revelation, about 22 verses (a chapter or less) a day.' },
-  { id: 'nt90', name: 'New Testament in 90 days', days: 90, books: [40, 66], blurb: 'Matthew to Revelation, about 3 chapters a day.' },
-  { id: 'gospels40', name: 'Gospels and Acts in 40 days', days: 40, books: [40, 44], blurb: 'The life of Christ and the early church, about 3 chapters a day.' },
-  { id: 'ps30', name: 'Psalms in a month', days: 30, books: [19, 19], blurb: '5 Psalms a day.' },
-  { id: 'pr31', name: 'Proverbs in a month', days: 31, books: [20, 20], monthly: true, blurb: 'One chapter a day, matching the date: Proverbs 1 on the 1st, Proverbs 31 on the 31st.' },
-  { id: 'mch', name: "M'Cheyne's calendar", days: 365, order: 'mch', blurb: "Robert Murray M'Cheyne's 1842 plan: four readings a day; the Old Testament once, the New Testament and Psalms twice in the year." },
-  { id: 'pspr60', name: 'Psalms and Proverbs in 60 days', days: 60, books: [19, 20], blurb: 'Worship and wisdom, about 3 chapters a day.' },
+  book1('john21', 'John', 43, 21),
+  book1('mark16', 'Mark', 41, 16),
+  book1('rom16', 'Romans', 45, 16),
+  book1('gen50', 'Genesis', 1, 50),
+  book1('acts28', 'Acts', 44, 28),
+  book1('matt28', 'Matthew', 40, 28),
+  book1('luke24', 'Luke', 42, 24),
+  book1('heb13', 'Hebrews', 58, 13),
+  book1('jas5', 'James', 59, 5),
+  book1('1jn5', '1 John', 62, 5),
+  book1('rev22', 'Revelation', 66, 22),
+  { id: 'gospels40', name: 'Gospels and Acts in 40 days', days: 40, books: [40, 44], group: 'short', blurb: 'The life of Christ and the early church, about 3 chapters a day.' },
+  { id: 'ps30', name: 'Psalms in a month', days: 30, books: [19, 19], group: 'short', blurb: '5 Psalms a day.' },
+  { id: 'pr31', name: 'Proverbs in a month', days: 31, books: [20, 20], monthly: true, group: 'short', blurb: 'One chapter a day, matching the date: Proverbs 1 on the 1st, Proverbs 31 on the 31st.' },
+  { id: 'paul30', name: "Paul's letters in 30 days", days: 30, books: [45, 57], group: 'months', blurb: 'Romans to Philemon, about 3 chapters a day.' },
+  { id: 'letters60', name: 'All the letters in 60 days', days: 60, books: [45, 65], group: 'months', blurb: 'Romans to Jude, about 2 chapters a day.' },
+  { id: 'law60', name: 'The Law in 60 days', days: 60, books: [1, 5], group: 'months', blurb: 'Genesis to Deuteronomy, about 3 chapters a day.' },
+  { id: 'b90', name: 'Bible in 90 days', days: 90, books: [1, 66], group: 'months', blurb: 'Genesis to Revelation, about 13 chapters a day.' },
+  { id: 'nt90', name: 'New Testament in 90 days', days: 90, books: [40, 66], group: 'months', blurb: 'Matthew to Revelation, about 3 chapters a day.' },
+  { id: 'ps150', name: 'A Psalm a day', days: 150, books: [19, 19], group: 'months', blurb: 'All 150 Psalms, one a day.' },
+  { id: 'b182', name: 'Bible in 6 months', days: 182, books: [1, 66], group: 'months', blurb: 'Genesis to Revelation, about 6–7 chapters a day.' },
+  { id: 'pspr60', name: 'Psalms and Proverbs in 60 days', days: 60, books: [19, 20], group: 'months', blurb: 'Worship and wisdom, about 3 chapters a day.' },
+  { id: 'year', name: 'Whole Bible in a year', days: 365, books: [1, 66], group: 'year', blurb: 'Genesis to Revelation, about 3–4 chapters a day.' },
+  { id: 'otnt', name: 'Old and New Testament together', days: 365, tracks: [[1, 39], [40, 66]], byVerse: [40, 66], group: 'year', blurb: 'Each day one Old Testament and one New Testament reading; both finished in a year.' },
+  { id: 'chron', name: 'Chronological, in a year', days: 365, order: 'chron', group: 'year', blurb: 'The Bible in the order the events happened, about 3 chapters a day.' },
+  { id: 'mch', name: "M'Cheyne's calendar", days: 365, order: 'mch', group: 'year', blurb: "Robert Murray M'Cheyne's 1842 plan: four readings a day; the Old Testament once, the New Testament and Psalms twice in the year." },
+  { id: 'nt365', name: 'New Testament in a year', days: 365, books: [40, 66], byVerse: [40, 66], group: 'year', blurb: 'Matthew to Revelation, about 22 verses (a chapter or less) a day.' },
+  { id: 'nav5', name: 'The Navigators 5x5x5 New Testament', days: 260, order: 'nav5', week5: true, group: 'year', blurb: 'One chapter a day, 5 days a week, with 2 days a week free to catch up. The New Testament in a year, with the Gospels spread through it.' },
+  { id: 'ot365', name: 'Old Testament in a year', days: 365, books: [1, 39], group: 'year', blurb: 'Genesis to Malachi, about 2–3 chapters a day.' },
+  { id: 'chron2', name: 'Chronological, in 2 years', days: 730, order: 'chron', group: 'year', blurb: 'The Bible in the order the events happened, at a gentler pace: 1–2 chapters a day.' },
+  { id: 'b2y', name: 'Whole Bible in 2 years', days: 730, books: [1, 66], group: 'year', blurb: 'Genesis to Revelation at a gentler pace, 1–2 chapters a day.' },
 ];
+// The Navigators 5x5x5 New Testament Bible Reading Plan, one chapter a day in this order (navlink.org/newtestament).
+// Its notice, which must be kept with it, is shown in the app wherever the plan is (NAV5_NOTE).
+const NAV5 = '41:1-16 44:1-28 58:1-13 48:1-6 59:1-5 40:1-28 45:1-16 49:1-6 50:1-4 51:1-4 57:1 42:1-24 46:1-16 47:1-13 54:1-6 55:1-4 56:1-3 62:1-5 63:1 64:1 60:1-5 43:1-21 52:1-5 53:1-3 61:1-3 65:1 66:1-22';
+const NAV5_NOTE = '©2005 by The Navigators. All Rights Reserved. Adapted from the Discipleship Journal 5x5x5 Bible Reading Plan. Reprints: Permission is granted to reprint unlimited copies of the Navigators 5x5x5 New Testament Bible Reading Plan for non-commercial use. All copyright information must be retained.';
+// a 5-days-a-week plan: reading d falls on calendar day week*7 + day; days 6 and 7 of each week are free
+const week5Day = (c) => Math.floor(c / 7) * 5 + Math.min(c % 7, 4);
+const week5Cal = (d) => Math.floor(d / 5) * 7 + (d % 5);
 
 // The chronological order: every chapter placed by the year the Theographic Bible Metadata (Robert Rouse, CC BY-SA 4.0;
 // the chronology of Floyd Nolen Jones) gives its verses — the middle of its verses' years; a book's chapters kept in order;
@@ -282,6 +312,7 @@ function planSchedule(plan) {
     const parts = plan.tracks.map((t) => split(range(t), t));
     days = Array.from({ length: plan.days }, (_, d) => parts.flatMap((p) => p[d]));
   } else if (plan.order === 'mch') days = mchDays();
+  else if (plan.order === 'nav5') days = NAV5.split(' ').flatMap((r) => { const [b, cs] = r.split(':'); const [c1, c2] = cs.split('-').map(Number); return Array.from({ length: (c2 || c1) - c1 + 1 }, (_, i) => [[Number(b), c1 + i]]); });
   else days = split(plan.order === 'chron' ? chronChapters() : range(plan.books), plan.books);
   planCache.set(plan.id, days);
   return days;
@@ -334,7 +365,8 @@ function planStatus(p = state.plan) {
     saveUser(['plan', 'plans']);
   }
   // a monthly plan follows the date (Proverbs 1 on the 1st); days before you began are not "missed"
-  const today = def.monthly ? Math.min(new Date().getDate(), def.days) - 1 : Math.min(Math.max(dayIndex(p.start), 0), def.days - 1);
+  const cal = Math.max(dayIndex(p.start), 0);
+  const today = def.monthly ? Math.min(new Date().getDate(), def.days) - 1 : Math.min(def.week5 ? week5Day(cal) : cal, def.days - 1);
   const from = def.monthly && p.start.slice(0, 7) === todayStr().slice(0, 7) ? Number(p.start.slice(8)) - 1 : 0;
   const done = new Set(p.done || []);
   const missed = [];
@@ -353,25 +385,53 @@ function updatePlanBadge() {
 }
 
 // ---- 1.7.19: at the end of a plan's reading, mark the day read without leaving the chapter
+// 1.7.34: while reading a plan's day — a strip at the top ("Reading plan · Day 8 of 260"), and at the end of each
+// chapter the next chapter of the day, or Mark read on its last one; once marked, the next day's reading
+let planJustRead = null; // { pid, d, book, ch }: the day just marked read from the end of this chapter
 function refreshPlanBar() {
-  const old = $('#planBar');
-  if (old) old.remove();
+  for (const id of ['#planBar', '#planStrip']) { const old = $(id); if (old) old.remove(); }
   const foot = $('#readerInner .chapter-foot');
   if (!foot || !state.cur) return;
   const { book, ch } = state.cur;
+  const mine = [state.plan, ...(state.plans || [])].filter(Boolean);
+  const many = mine.length > 1;
   const hits = [];
-  for (const p of [state.plan, ...(state.plans || [])].filter(Boolean)) {
+  for (const p of mine) {
     const s = planStatus(p);
     if (!s || s.finished) continue;
     for (const d of new Set([...s.missed, s.today, s.next].filter((x) => x >= 0))) {
-      const last = s.days[d][s.days[d].length - 1];
-      if (!s.done.has(d) && last && last[0] === book && last[1] === ch) hits.push({ s, d });
+      if (s.done.has(d)) continue;
+      const list = s.days[d] || [];
+      const i = list.findIndex(([b, c]) => b === book && c === ch);
+      if (i >= 0) { hits.push({ s, d, i, list }); break; }
     }
   }
-  if (!hits.length) return;
-  foot.insertAdjacentHTML('beforebegin', `<div id="planBar" class="planbar">${hits.map(({ s, d }) =>
-    `<div><span>End of <b>Day ${d + 1}</b>${[state.plan, ...(state.plans || [])].filter(Boolean).length > 1 ? ` · ${esc(s.def.name)}` : ''} · ${esc(readingLabel(s.days[d]))}</span>
-      <button data-pbmark="${d}" data-pid="${s.def.id}">Mark read</button></div>`).join('')}</div>`);
+  const head = $('#readerInner .chapter-head');
+  const just = planJustRead && planJustRead.book === book && planJustRead.ch === ch ? planJustRead : null;
+  if (head && hits.length) {
+    head.insertAdjacentHTML('afterend', `<div id="planStrip" class="planstrip">${hits.map(({ s, d }) =>
+      `<button data-pstrip="${s.def.id}"><b>Reading plan</b> · Day ${d + 1} of ${s.def.days}${many ? ` · ${esc(s.def.name)}` : ''} · ${esc(readingLabel(s.days[d]))}</button>`).join('')}</div>`);
+  }
+  const rows = hits.map(({ s, d, i, list }) => {
+    const nx = list[i + 1];
+    if (nx && !(nx[0] === book && nx[1] === ch)) {
+      return `<div><span>Day ${d + 1}${many ? ` · ${esc(s.def.name)}` : ''}: next, <b>${esc(readingLabel([nx]))}</b></span>
+        <button data-pbgo="${nx[0]}.${nx[1]}.${nx[2] || 1}">Next ›</button></div>`;
+    }
+    return `<div><span>End of <b>Day ${d + 1}</b>${many ? ` · ${esc(s.def.name)}` : ''} · ${esc(readingLabel(s.days[d]))}</span>
+      <button data-pbmark="${d}" data-pid="${s.def.id}">Mark read</button></div>`;
+  });
+  if (just) {
+    const p = mine.find((x) => x.id === just.pid);
+    const s = p && planStatus(p);
+    if (s) {
+      const n = s.next;
+      rows.push(`<div class="pb-done"><span>&#10003; <b>Day ${just.d + 1}</b> read${n >= 0 ? ` · next, Day ${n + 1}: ${esc(readingLabel(s.days[n]))}` : ' · plan complete — well done!'}</span>
+        ${n >= 0 ? `<button data-pbgo="${s.days[n][0][0]}.${s.days[n][0][1]}.${s.days[n][0][2] || 1}">Read it ›</button>` : ''}</div>`);
+    }
+  }
+  if (!rows.length) return;
+  foot.insertAdjacentHTML('beforebegin', `<div id="planBar" class="planbar">${rows.join('')}</div>`);
 }
 
 let planFilter = 'all';
@@ -389,8 +449,8 @@ function dayRow(s, d) {
   </div>`;
 }
 function planDate(s, d) {
-  const x = new Date(`${s.def.monthly ? `${todayStr().slice(0, 7)}-01` : state.plan.start}T00:00:00`);
-  x.setDate(x.getDate() + d);
+  const x = new Date(`${s.def.monthly ? `${todayStr().slice(0, 7)}-01` : (s.plan || state.plan).start}T00:00:00`);
+  x.setDate(x.getDate() + (s.def.week5 ? week5Cal(d) : d));
   return x.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 function whenAgo(iso) {
@@ -407,8 +467,9 @@ function openPlan() {
     openModal(`<div class="kicker">Reading plan</div><h2 class="m-title">${have.size ? 'Add a plan' : 'Choose a plan'}</h2>
       <p class="hint">Each day's reading opens right in the app, dated from the day you start. Tick it off when you're done; every day stays in the list to read again or catch up.${have.size ? ' Your other plans carry on alongside.' : ''}</p>
       ${have.size ? '<button class="pearlier" data-act="planChooseBack">‹ Back to your plans</button>' : ''}
-      <div class="plan-list">${PLANS.map((p) => `<button class="plan-opt${have.has(p.id) ? ' have' : ''}" data-plan="${p.id}"><b>${esc(p.name)}${have.has(p.id) ? ' <em>Reading</em>' : ''}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>
+      ${PLAN_GROUPS.map(([g, title]) => `<div class="section-title plan-group">${title}</div><div class="plan-list">${PLANS.filter((p) => p.group === g).map((p) => `<button class="plan-opt${have.has(p.id) ? ' have' : ''}" data-plan="${p.id}"><b>${esc(p.name)}${have.has(p.id) ? ' <em>Reading</em>' : ''}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>`).join('')}
       <p class="hint">M'Cheyne's calendar is his own, from 1842, as printed in Andrew Bonar's <i>Memoir and Remains of Robert Murray M'Cheyne</i>.</p>
+      <p class="hint">The Navigators 5x5x5 plan: ${esc(NAV5_NOTE)}</p>
       <p class="hint">The chronological plan follows the dates of the Theographic Bible Metadata (Robert Rouse, CC BY-SA 4.0), after the chronology of Floyd Nolen Jones.</p>`, 'm-plan');
     return;
   }
@@ -442,7 +503,7 @@ function openPlan() {
     <div class="hint">${s.done.size} of ${s.def.days} days read (${pct}%) · started ${new Date(`${state.plan.start}T00:00:00`).toLocaleDateString()}${s.missed.length ? ` · <b class="behind">${s.missed.length} day${s.missed.length === 1 ? '' : 's'} to catch up</b>` : ''}</div>
     ${card}${last}${catchUp}
     <div class="pfilters">${pill('all', 'All days')}${pill('unread', `Not read (${s.def.days - s.done.size})`)}${pill('read', `Read (${s.done.size})`)}</div>
-    <div class="plist">${groups.join('') || '<p class="hint">None here.</p>'}</div>`, 'm-plan');
+    <div class="plist">${groups.join('') || '<p class="hint">None here.</p>'}</div>${s.def.id === 'nav5' ? `<p class="hint plan-note">${esc(NAV5_NOTE)}</p>` : ''}`, 'm-plan');
 }
 
 // ===================================================================== How to… (the help page; it was Quick Start)
@@ -492,9 +553,9 @@ function openHowTo() {
     ]],
     ['Your notes', [
       ['Notes', 'Everything you have marked, with a filter for each kind; Lessons for ordered collections'],
-      ...(F.today === false ? [] : [['Today', `Where you left off, the devotional, memory verses${F.prayer === false ? '' : ', your prayer list'} and the reading plan`]]),
+      ...(F.today === false ? [] : [['Home', `Continue reading, your reading plan, search, study, compare${F.prayer === false ? '' : ', your prayer list'}, memory verses and the devotional`]]),
       ...(phone ? [] : [[`Study sheet (${k('Ctrl', 'P')})`, 'Save a verse with all its study material as a PDF']]),
-      ['Menu › Settings', tsk.desktop ? 'Your backup folder; your notes are copied there automatically' : 'Back up your notes, or restore a backup'],
+      [`${phone ? 'More' : 'Menu'} › Settings`, tsk.desktop ? 'Your backup folder; your notes are copied there automatically' : 'Back up your notes, or restore a backup'],
     ]],
     ...(phone ? [] : [['Shortcuts', [
       [k('Ctrl', 'K'), 'Command box: a reference, a feature, a person or words from your notes'],
@@ -621,7 +682,26 @@ function wireV32() {
   { const prevAfter = window.v3AfterChapter; window.v3AfterChapter = () => { if (prevAfter) prevAfter(); refreshPlanBar(); }; }
   $('#readerInner').addEventListener('click', (e) => {
     const pb = e.target.closest('[data-pbmark]');
-    if (pb) { e.stopPropagation(); setPlanDay(Number(pb.dataset.pbmark), true, pb.dataset.pid); }
+    if (pb) {
+      e.stopPropagation();
+      planJustRead = { pid: pb.dataset.pid, d: Number(pb.dataset.pbmark), book: state.cur.book, ch: state.cur.ch };
+      setPlanDay(Number(pb.dataset.pbmark), true, pb.dataset.pid);
+      return;
+    }
+    const g = e.target.closest('[data-pbgo]');
+    if (g) {
+      e.stopPropagation();
+      const [b, c, v] = g.dataset.pbgo.split('.').map(Number);
+      planJustRead = null;
+      return go(v > 1 ? { book: b, ch: c, vs: v } : { book: b, ch: c });
+    }
+    const st = e.target.closest('[data-pstrip]');
+    if (st) {
+      e.stopPropagation();
+      const to = (state.plans || []).find((x) => x.id === st.dataset.pstrip);
+      if (to) { state.plans = [state.plan, ...state.plans.filter((x) => x !== to)]; state.plan = to; saveUser(['plan', 'plans']); }
+      return openPlan();
+    }
   });
   $('#btnFocus').addEventListener('click', toggleFocus);
   $('#btnPlan').addEventListener('click', openPlan);
@@ -673,9 +753,9 @@ function wireV32() {
     if (a && a.dataset.act === 'planCatchUp' && state.plan) {
       const s = planStatus();
       const first = s && s.missed[0];
-      if (first != null && confirm(`Move this plan's dates so Day ${first + 1} is today? Everything you have read stays ticked; the plan finishes ${s.today - first} day${s.today - first === 1 ? '' : 's'} later.`)) {
+      if (first != null && confirm(`Move this plan's dates so Day ${first + 1} is today? Everything you have read stays ticked; the plan finishes ${s.today - first} ${s.def.week5 ? 'reading' : 'day'}${s.today - first === 1 ? '' : 's'} later.`)) {
         const d = new Date(`${todayStr()}T00:00:00`);
-        d.setDate(d.getDate() - first);
+        d.setDate(d.getDate() - (s.def.week5 ? week5Cal(first) : first));
         state.plan.start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         saveUser(['plan']);
         updatePlanBadge();
@@ -1021,7 +1101,7 @@ function openReadingOptions() {
       <label for="stName">Your name</label>
       <div class="st-name"><input id="stName" type="text" maxlength="40" autocomplete="given-name" placeholder="For the daily greeting" value="${esc(s.name || '')}" /></div>
       ${FEATURES.today === false ? '' : `<label>Start screen</label>
-      <div class="ro-checks"><label><input type="checkbox" data-ro4="startToday" ${s.startToday !== false ? 'checked' : ''}/> <span>Start with Today the first time you open the app each day</span></label></div>`}
+      <div class="ro-checks"><label><input type="checkbox" data-ro4="startToday" ${s.startToday !== false ? 'checked' : ''}/> <span>Start with Home the first time you open the app each day</span></label></div>`}
     </div>
     <div class="section-title">Your notes</div><div class="st-notes" id="stNotes"></div>`, 'm-ro');
   if (typeof paintNotesSection === 'function') paintNotesSection();

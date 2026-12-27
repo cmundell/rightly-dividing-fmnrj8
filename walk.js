@@ -131,12 +131,25 @@ async function openToday() {
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
       <div class="td-mem-v"><b>${esc(first.label)}</b> ${esc(first.text.length > 160 ? `${first.text.slice(0, 160).replace(/\s+\S*$/, '')}…` : first.text)}</div>
       <button data-td3="practise">Practise now ›</button></div>` : ''}
+    ${backupLine()}
     <div class="td-quiet" title="Days with God's Word: a chapter read">
       <span>This week: ${w.days} day${w.days === 1 ? '' : 's'} in the Word</span>
       <span>${w.streak} day${w.streak === 1 ? '' : 's'} in a row${MILESTONES[w.streak] ? ` — ${MILESTONES[w.streak]}` : ''}</span>
       <span>${w.all} day${w.all === 1 ? '' : 's'} in all</span>
     </div>`, 'm-today');
   if (typeof paintTourTile === 'function') paintTourTile();
+}
+
+// 1.7.34: on Home, when the notes live only in this browser — when they were last backed up, and a button to do it
+function backupLine() {
+  if (!tsk.web || tsk.desktop || typeof marksCount !== 'function' || marksCount() < 1) return '';
+  const last = state.settings.lastBackup;
+  const days = last ? Math.floor((Date.now() - Date.parse(last)) / 864e5) : null;
+  const when = days == null ? 'never' : days < 1 ? 'today' : days === 1 ? 'yesterday' : days < 14 ? `${days} days ago` : days < 60 ? `${Math.round(days / 7)} weeks ago` : `${Math.round(days / 30)} months ago`;
+  const due = days == null || days >= 30;
+  const safari = typeof isIOS === 'function' && isIOS() && typeof isInstalled === 'function' && !isInstalled();
+  return `<div class="td-backup${due ? ' due' : ''}"><div><b>Your notes are kept only on this device.</b> Last backup: ${when}.${safari ? ' Add the app to your Home Screen too, so Safari does not clear them.' : ''}</div>
+    <div class="td-bk-btns"><button data-tdb="backup">Back up now</button>${safari ? '<button data-tdb="home">Add to Home Screen</button>' : ''}</div></div>`;
 }
 
 function planLabel(list) {
@@ -183,6 +196,7 @@ async function shareGospel() {
 }
 
 // ===================================================================== prayer list (Notes › Prayer)
+let prTab = 'praying'; // 1.7.34: two tabs, Praying and Answered
 function renderPrayers() {
   const open = state.prayers.filter((p) => !p.answered);
   const answered = state.prayers.filter((p) => p.answered).sort((a, b) => b.answered.localeCompare(a.answered));
@@ -191,14 +205,16 @@ function renderPrayers() {
   const item = (p) => `<div class="pr-item" data-pr="${p.id}"><div class="pr-t">${esc(p.text)}</div>
       <div class="pr-meta">since ${esc(shortDate(p.added))}${p.lastPrayed ? ` · prayed ${esc(shortDate(p.lastPrayed))}` : ''}</div>
       <div class="pr-btns"><button data-pra="answer">Answered</button><button class="del" data-pra="rm" title="Remove">&times;</button></div></div>`;
+  const prayingHtml = `${byCat.length ? byCat.map(([c, l]) => `<div class="section-title">${esc(c)}</div>${l.map(item).join('')}`).join('') : '<div class="empty">“Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.” <br><span class="hint">Philippians 4:6</span><br><br>Add the people and needs you are praying for. When God answers, mark it answered and write how — it becomes a record of His faithfulness.</div>'}
+    ${tagged.length ? `<div class="section-title">Prayer journal notes on verses</div><div class="pr-tagged">${tagged.map((id) => `<span class="ref nref" data-s="${id}" data-e="${id}" data-tagged="${id}">…</span>`).join('')}</div>` : ''}`;
+  const answeredHtml = `${answered.length ? `<div class="pr-ans">${answered.map((p) => `<div class="pr-item ans" data-pr="${p.id}"><div class="pr-t">${esc(p.text)}</div>
+        <div class="pr-meta"><span class="answered-badge">Answered</span> ${esc(shortDate(p.answered))}${p.answer ? ` — ${esc(p.answer)}` : ''}</div>
+        <div class="pr-btns"><button data-pra="reopen" title="Move back to the list">Keep praying</button><button class="del" data-pra="rm" title="Remove">&times;</button></div></div>`).join('')}</div>` : '<div class="empty">No answered prayers yet. When God answers, tap Answered on the request and write how — it becomes a record of His faithfulness.</div>'}`;
   $('#pane-marks').innerHTML = `${marksSwitch()}
     <form class="pr-add" data-pr-form><input id="prText" placeholder="What are you praying for?" aria-label="Prayer request" />
       <select id="prCat" aria-label="Category">${PRAYER_CATS.map((c) => `<option>${esc(c)}</option>`).join('')}</select><button class="primary-btn">Add</button></form>
-    ${byCat.length ? byCat.map(([c, l]) => `<div class="section-title">${esc(c)}</div>${l.map(item).join('')}`).join('') : '<div class="empty">“Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.” <br><span class="hint">Philippians 4:6</span><br><br>Add the people and needs you are praying for. When God answers, mark it answered and write how — it becomes a record of His faithfulness.</div>'}
-    ${answered.length ? `<details class="pr-ans" open><summary>Answered prayers (${answered.length})</summary>${answered.map((p) => `<div class="pr-item ans" data-pr="${p.id}"><div class="pr-t">${esc(p.text)}</div>
-        <div class="pr-meta"><span class="answered-badge">Answered</span> ${esc(shortDate(p.answered))}${p.answer ? ` — ${esc(p.answer)}` : ''}</div>
-        <div class="pr-btns"><button data-pra="reopen" title="Move back to the list">Keep praying</button><button class="del" data-pra="rm" title="Remove">&times;</button></div></div>`).join('')}</details>` : ''}
-    ${tagged.length ? `<div class="section-title">Prayer journal notes on verses</div><div class="pr-tagged">${tagged.map((id) => `<span class="ref nref" data-s="${id}" data-e="${id}" data-tagged="${id}">…</span>`).join('')}</div>` : ''}`;
+    <div class="pr-tabs"><button class="pr-tab${prTab === 'praying' ? ' on' : ''}" data-prtab="praying">Praying (${open.length})</button><button class="pr-tab${prTab === 'answered' ? ' on' : ''}" data-prtab="answered">Answered (${answered.length})</button></div>
+    ${prTab === 'answered' ? answeredHtml : prayingHtml}`;
   if (tagged.length) {
     tsk.versesByIds(tagged).then((vs) => vs.forEach((v) => {
       const el = $(`#pane-marks [data-tagged="${v.id}"]`);
@@ -352,6 +368,16 @@ function wireV38() {
   const modal = $('#modal');
   modal.addEventListener('click', async (e) => {
     const t = e.target;
+    const tdb = t.closest('[data-tdb]');
+    if (tdb) {
+      if (tdb.dataset.tdb === 'home') return openHomeScreenHelp();
+      return tsk.backup().then(() => {
+        state.settings.lastBackup = new Date().toISOString();
+        saveUser(['settings']);
+        toast('Saved. Keep the file somewhere safe.');
+        openToday();
+      }).catch(() => {});
+    }
     const td = t.closest('[data-td]');
     if (td) {
       const k = td.dataset.td;
@@ -450,6 +476,8 @@ function wireV38() {
     }
   });
   pm.addEventListener('click', (e) => {
+    const prt = e.target.closest('[data-prtab]');
+    if (prt) { prTab = prt.dataset.prtab; return renderPrayers(); }
     const pra = e.target.closest('[data-pra]');
     if (pra) {
       e.stopPropagation();

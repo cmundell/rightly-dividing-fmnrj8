@@ -935,6 +935,15 @@ body.reduce-motion .j-halo { animation: none; }
 .td-invite span, .td-invite .td-vgo { display: block; font: 12.5px var(--ui); color: var(--ink-soft); margin-top: 4px; }
 .td-invite .td-vgo { border: 0; background: none; padding: 0; color: var(--link); cursor: pointer; }
 :root[data-theme='dark'] .td-invite { color: var(--ink); }
+.pr-tabs { display: flex; gap: 6px; margin: 10px 0 8px; }
+.pr-tab { flex: 1; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); border-radius: 10px; padding: 8px 10px; font: 600 14px var(--ui); cursor: pointer; }
+.pr-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.td-backup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; font-size: 13px; color: var(--ink-soft); }
+.td-backup > div:first-child { flex: 1 1 220px; }
+.td-backup b { color: var(--ink); font-weight: 600; }
+.td-backup.due { border-color: var(--accent-soft); background: var(--sel); }
+.td-bk-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.td-bk-btns button { border: 1px solid var(--rule); background: var(--paper); color: var(--link); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--ui); cursor: pointer; }
 .hm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
 @media (min-width: 761px) { .hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .hm-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 104px; padding: 12px 8px; text-align: center; border: 1px solid var(--rule); background: var(--paper); border-radius: 14px; cursor: pointer; color: var(--ink); font: inherit; }
@@ -1479,6 +1488,8 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .pearlier { display: block; width: 100%; margin: 10px 0 4px; border: 1px dashed var(--rule); background: none; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; color: var(--link); cursor: pointer; }
 
 /* several plans, catch me up, end-of-reading bar (1.7.19) */
+.plan-group { margin-top: 14px; }
+.plan-note { margin-top: 14px; font-size: 11.5px; }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .plan-head .m-title { margin-right: 0; }
 .plan-stop { flex: none; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
@@ -1490,6 +1501,10 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .plan-opt.have { border-color: var(--accent); }
 .plan-opt em { font-style: normal; font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
 .pcatch { display: block; width: 100%; text-align: left; margin: 6px 0 4px; border: 1px solid var(--gold); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.planstrip { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+.planstrip button { text-align: left; border: 1px solid var(--accent-soft); background: var(--sel); color: var(--ink-soft); border-radius: 10px; padding: 8px 12px; font: 13px/1.35 var(--ui); cursor: pointer; }
+.planstrip b { color: var(--accent); font-weight: 600; }
+.planbar .pb-done { border-color: var(--rule); background: var(--paper); }
 .planbar { margin: 18px 0 8px; display: flex; flex-direction: column; gap: 8px; }
 .planbar > div { display: flex; align-items: center; gap: 12px; justify-content: space-between; border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; background: var(--accent-soft); font: 14px var(--ui); color: var(--ink); }
 .planbar button { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px; font: 600 14px var(--ui); cursor: pointer; white-space: nowrap; }
@@ -1593,3 +1608,7 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .tour-nav button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .tour-nav button:disabled { opacity: .4; cursor: default; }
 .tour-count { font: 600 14px var(--ui); color: var(--ink-soft); }
+
+/* 1.7.34: with large reading text the heading stays on one line and the date and Listen move under it */
+.chapter-head { flex-wrap: wrap; }
+.chapter-head h1 { white-space: nowrap; margin-right: auto; }

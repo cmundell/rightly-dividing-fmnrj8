@@ -1606,7 +1606,7 @@ function helpHtml() {
     <p><code>G26 -love</code> — where <i>agapē</i> is translated some other way (e.g. “charity”)</p>
     <p>Word endings are matched loosely, so <code>love</code> also finds <i>loved</i> and <i>loveth</i>.</p>
     <p><b>Go to</b> box: <code>John 3:16</code>, <code>jn 3 16</code>, <code>1 cor 13:4-7</code>, <code>Ps 23</code>.</p>
-    <p>Everything else you can do: Menu › How to…</p>
+    <p>Everything else you can do: ${typeof isPhone === 'function' && isPhone() ? 'More' : 'Menu'} › How to…</p>
   </div>`;
 }
 
