@@ -115,16 +115,19 @@ async function openToday() {
   const bk = state.books[(state.cur.book || 1) - 1];
   openModal(`<div class="kicker">${esc(longDate(today))}</div>
     <h2 class="m-title">${hello}${name ? `, ${esc(name)}` : ''}</h2>
-    <blockquote class="td-invite">“${esc(text)}” ${vs ? `<button class="td-vgo" data-td5="${vs}" data-e="${ve}">${esc(ref)} ›</button>` : `<span>${esc(ref)}</span>`}</blockquote>
-    ${bk ? `<button class="td-open" data-td4="open">Open your Bible<span>Continue in ${esc(bk.name)} ${state.cur.ch}</span></button>` : ''}
-    <div class="td-tiles">
-      ${FEATURES.prayer === false ? '' : `<button data-td="prayers"><b>Prayer list</b><span>${open ? `${open} request${open === 1 ? '' : 's'} you are praying for` : 'Keep a list of what you are praying for'}</span></button>`}
-      <button data-td="memory"><b>Memory verses</b><span>${due ? `${due} to practise today` : `${Object.keys(state.memory || {}).length || 'No'} verse${Object.keys(state.memory || {}).length === 1 ? '' : 's'} hidden in your heart`}</span></button>
-      <button data-td="plan"><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b>${allPlans.length ? allPlans.map((s) => `<span>${allPlans.length > 1 ? `<i>${esc(s.def.name)}</i> · ` : ''}${planLine(s)}</span>`).join('') : '<span>Choose a plan to read through the Bible</span>'}</button>
-      <button data-td="daily"><b>Devotional</b><span>Spurgeon's Morning and Evening for today</span></button>
-      <button data-td="gospel" class="td-gospel"><b>The Gospel</b><span>How to be saved — to read or share</span></button>
-      <button data-td="tour" class="td-tour"><b>Take the full tour</b><span>New here, or not sure what the app can do? Tap through it at your own pace · needs the internet the first time</span></button>
+    <div class="hm-grid">
+      ${bk ? `<button class="hm-wide" data-td4="open"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><b>Continue reading</b><span>${esc(bk.name)} ${state.cur.ch}</span></button>` : ''}
+      <button data-td="plan"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8.5 14.5l2 2 4-4"/></svg><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b><span>${allPlans.length ? allPlans.map((s) => (s.finished ? 'Finished' : s.next < 0 ? 'All caught up' : `Day ${s.next + 1}${s.missed.length ? ` · ${s.missed.length} behind` : ''}`)).join(' · ') : 'Choose a plan'}</span></button>
+      <button data-td="search"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><b>Search</b><span>Words, or go to a verse</span></button>
+      <button data-td="study"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8.5 9a2 2 0 1 1 2.5 1.9V12M10.5 14.2v.1"/></svg><b>Study a verse</b><span>Related verses and words</span></button>
+      <button data-td="compare"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 8h3M5.5 11h3M15.5 8h3M15.5 11h3"/></svg><b>Compare</b><span>Passages side by side</span></button>
+      ${FEATURES.prayer === false ? '' : `<button data-td="prayers"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg><b>Prayer list</b><span>${open ? `${open} request${open === 1 ? '' : 's'}` : 'What you pray for'}</span></button>`}
+      <button data-td="memory"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b>Memory verses</b><span>${due ? `${due} to practise` : `${Object.keys(state.memory || {}).length} saved`}</span></button>
+      <button data-td="daily"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><b>Devotional</b><span>Morning and Evening</span></button>
+      <button data-td="gospel"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M6 8.5h12"/></svg><b>The Gospel</b><span>To read or share</span></button>
+      <button data-td="tour" class="hm-wide hm-tour"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><b>Take the full tour</b><span>New here, or not sure what the app can do? Tap through it at your own pace · needs the internet the first time</span></button>
     </div>
+    <blockquote class="td-invite">“${esc(text)}” ${vs ? `<button class="td-vgo" data-td5="${vs}" data-e="${ve}">${esc(ref)} ›</button>` : `<span>${esc(ref)}</span>`}</blockquote>
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
       <div class="td-mem-v"><b>${esc(first.label)}</b> ${esc(first.text.length > 160 ? `${first.text.slice(0, 160).replace(/\s+\S*$/, '')}…` : first.text)}</div>
       <button data-td3="practise">Practise now ›</button></div>` : ''}
@@ -344,7 +347,7 @@ function diffWords(want, got) {
 
 // ===================================================================== events
 function wireV38() {
-  $('#btnDaily').insertAdjacentHTML('beforebegin', '<button id="btnToday" class="icon text" title="Today: devotional, prayer list, memory verses, reading plan (Ctrl+Shift+W)">Today</button>');
+  $('#btnDaily').insertAdjacentHTML('beforebegin', '<button id="btnToday" class="icon text" title="Home: reading plan, search, study, prayer list, memory verses and more (Ctrl+Shift+W)">Home</button>');
   $('#btnToday').addEventListener('click', () => openToday());
   const modal = $('#modal');
   modal.addEventListener('click', async (e) => {
@@ -359,6 +362,17 @@ function wireV38() {
       if (k === 'daily') return openDaily(0, null);
       if (k === 'gospel') return openGospel();
       if (k === 'tour') return openFullTour();
+      if (k === 'compare') return openCompare();
+      if (k === 'search') { // 1.7.33: the Home tiles
+        closeModal();
+        if (isPhone()) { setView('read'); document.body.classList.add('m-search'); }
+        return $('#searchInput').focus();
+      }
+      if (k === 'study') {
+        closeModal();
+        if (isPhone()) setView('study');
+        return switchTab('refs');
+      }
     }
     if (t.closest('[data-td3="practise"]')) return startPractice(false);
     const vg = t.closest('[data-td5]');

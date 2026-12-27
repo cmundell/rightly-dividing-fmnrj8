@@ -10,11 +10,10 @@ document.documentElement.classList.add('web');
 
 // ---------------------------------------------------------------- bottom bar (phones)
 document.body.insertAdjacentHTML('beforeend', `<nav id="mNav" class="m-nav" aria-label="Main">
+  ${FEATURES.today === false ? '<button data-mn="search"><span class="mi">&#128270;</span>Search</button>' : '<button data-mn="today"><span class="mi">&#8962;</span>Home</button>'}
   <button data-mn="read" class="on"><span class="mi">&#128214;</span>Read</button>
-  <button data-mn="study"><span class="mi">&#128269;</span>Study</button>
-  ${FEATURES.today === false ? '<button data-mn="search"><span class="mi">&#128270;</span>Search</button>' : '<button data-mn="today"><span class="mi">&#9728;</span>Today</button>'}
   <button data-mn="notes"><span class="mi">&#9998;</span>Notes</button>
-  <button data-mn="menu"><span class="mi">&#9776;</span>Menu</button></nav>
+  <button data-mn="menu"><span class="mi">&#9776;</span>More</button></nav>
   <div id="mStudyPill" class="m-vbar" hidden role="toolbar" aria-label="This verse">
     <div class="vb-head"><span class="vb-ref"></span><span class="vb-hint">Click more verses to add them · Esc to finish</span><button class="vb-x" data-va="close" aria-label="Close">&times;</button></div>
     <div class="vb-share" hidden><button data-va="shareText">Share the words</button><button data-va="shareImage">Share as a picture</button><button data-va="copy">Copy</button></div>
