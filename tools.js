@@ -1048,7 +1048,7 @@ function wireV37() {
   const prevPlan = window.openPlan;
   window.openPlan = function () {
     prevPlan();
-    const t = $('#modal .m-title');
+    const t = $('#modal .plan-head') || $('#modal .m-title');
     if (t) t.insertAdjacentHTML('afterend', '<button class="linkish pg-link" data-act="openProgress">See your reading progress across the whole Bible</button>');
   };
   $('#modal').addEventListener('click', (e) => {

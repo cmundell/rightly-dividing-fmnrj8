@@ -437,13 +437,12 @@ function openPlan() {
   const tabs = `<div class="ptabs">${mine.map((p) => { const d = PLANS.find((x) => x.id === p.id); return d ? `<button class="ptab${p === state.plan ? ' on' : ''}" data-pswitch="${p.id}">${esc(d.name)}</button>` : ''; }).join('')}<button class="ptab add" data-act="planAdd">+ Add a plan</button></div>`;
   const catchUp = !s.def.monthly && s.missed.length >= 2
     ? `<button class="pcatch" data-act="planCatchUp">Catch me up: move the dates so Day ${s.missed[0] + 1} is today (nothing you have read is lost)</button>` : '';
-  openModal(`<div class="kicker">Reading plan${mine.length > 1 ? 's' : ''}</div>${tabs}<h2 class="m-title">${esc(s.def.name)}</h2>
+  openModal(`<div class="kicker">Reading plan${mine.length > 1 ? 's' : ''}</div>${tabs}<div class="plan-head"><h2 class="m-title">${esc(s.def.name)}</h2><button data-act="planReset" class="plan-stop">Stop this plan</button></div>
     <div class="pbar"><div style="width:${pct}%"></div></div>
     <div class="hint">${s.done.size} of ${s.def.days} days read (${pct}%) · started ${new Date(`${state.plan.start}T00:00:00`).toLocaleDateString()}${s.missed.length ? ` · <b class="behind">${s.missed.length} day${s.missed.length === 1 ? '' : 's'} to catch up</b>` : ''}</div>
     ${card}${last}${catchUp}
     <div class="pfilters">${pill('all', 'All days')}${pill('unread', `Not read (${s.def.days - s.done.size})`)}${pill('read', `Read (${s.done.size})`)}</div>
-    <div class="plist">${groups.join('') || '<p class="hint">None here.</p>'}</div>
-    <div class="plan-foot"><button data-act="planReset" class="danger">Stop this plan</button></div>`, 'm-plan');
+    <div class="plist">${groups.join('') || '<p class="hint">None here.</p>'}</div>`, 'm-plan');
 }
 
 // ===================================================================== How to… (the help page; it was Quick Start)

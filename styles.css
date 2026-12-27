@@ -1466,6 +1466,10 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .pearlier { display: block; width: 100%; margin: 10px 0 4px; border: 1px dashed var(--rule); background: none; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; color: var(--link); cursor: pointer; }
 
 /* several plans, catch me up, end-of-reading bar (1.7.19) */
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plan-head .m-title { margin-right: 0; }
+.plan-stop { flex: none; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.plan-stop:hover { border-color: #b23b3b; color: #b23b3b; }
 .ptabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
 .ptab { border: 1px solid var(--rule); background: var(--bg); color: var(--ink-soft); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .ptab.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
