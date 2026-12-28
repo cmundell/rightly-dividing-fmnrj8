@@ -1617,3 +1617,5 @@ body.has-player #readerInner { padding-bottom: 96px; }
 .wm-tiles { margin-top: 6px; }
 .wm-tiles button { min-height: 96px; }
 @media (min-width: 761px) { .m-menu .wm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.plan-date input { font: inherit; font-size: 12.5px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 4px; }
+.plan-note a { color: var(--link); }
