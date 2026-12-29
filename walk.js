@@ -115,6 +115,7 @@ async function openToday() {
   const bk = state.books[(state.cur.book || 1) - 1];
   openModal(`<div class="kicker">${esc(longDate(today))}</div>
     <h2 class="m-title">${hello}${name ? `, ${esc(name)}` : ''}</h2>
+    <blockquote class="td-invite">“${esc(text)}” ${vs ? `<button class="td-vgo" data-td5="${vs}" data-e="${ve}">${esc(ref)} ›</button>` : `<span>${esc(ref)}</span>`}</blockquote>
     <div class="hm-grid">
       ${bk ? `<button class="hm-wide" data-td4="open"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><b>Continue reading</b><span>${esc(bk.name)} ${state.cur.ch}</span></button>` : ''}
       <button data-td="plan"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8.5 14.5l2 2 4-4"/></svg><b>Reading plan${allPlans.length > 1 ? 's' : ''}</b><span>${allPlans.length ? allPlans.map((s) => (s.finished ? 'Finished' : s.next < 0 ? 'All caught up' : `Day ${s.next + 1}${s.missed.length ? ` · ${s.missed.length} behind` : ''}`)).join(' · ') : 'Choose a plan'}</span></button>
@@ -127,7 +128,6 @@ async function openToday() {
       <button data-td="gospel"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M6 8.5h12"/></svg><b>The Gospel</b><span>To read or share</span></button>
       <button data-td="tour" class="hm-wide hm-tour"><svg class="hm-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><b>Take the full tour</b><span>New here, or not sure what the app can do? Tap through it at your own pace · needs the internet the first time</span></button>
     </div>
-    <blockquote class="td-invite">“${esc(text)}” ${vs ? `<button class="td-vgo" data-td5="${vs}" data-e="${ve}">${esc(ref)} ›</button>` : `<span>${esc(ref)}</span>`}</blockquote>
     ${first ? `<div class="td-mem"><div class="td-mem-k">Memory verse for today${due > 1 ? ` · ${due} due` : ''}</div>
       <div class="td-mem-v"><b>${esc(first.label)}</b> ${esc(first.text.length > 160 ? `${first.text.slice(0, 160).replace(/\s+\S*$/, '')}…` : first.text)}</div>
       <button data-td3="practise">Practise now ›</button></div>` : ''}
